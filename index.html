@@ -3,256 +3,766 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Motionbydev Gallery</title>
+  <meta name="theme-color" content="#09090b" />
+  <title>MotionByDev — Visual Archive</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #111;
-      color: #fff;
-      margin: 0;
-      padding: 20px;
+    :root {
+      --bg: #09090b;
+      --panel: #111115;
+      --line: #29272d;
+      --muted: #929099;
+      --white: #f5f3f6;
+      --accent: #d7a5ff;
+      --accent-glow: rgba(215, 165, 255, 0.18);
     }
-    .topbar {
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 75% -5%, #271535 0%, transparent 42%),
+        radial-gradient(ellipse at 15% 45%, #161122 0%, transparent 45%),
+        var(--bg);
+      color: var(--white);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+    button, input { font: inherit; }
+
+    /* Header */
+    header {
+      padding: 18px 6vw;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 24px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #2a2a2a;
+      border-bottom: 1px solid #ffffff12;
+      position: sticky;
+      top: 0;
+      background: #09090bd9;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 20;
     }
-    .box {
-      background: #1c1c1c;
-      padding: 14px;
-      border-radius: 10px;
-      margin-bottom: 20px;
+    .brand {
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      font-size: 21px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
-    input, button {
-      padding: 8px 12px;
-      border-radius: 6px;
-      border: 1px solid #333;
-      font-size: 14px;
-      margin: 4px 0;
-    }
-    button {
-      background: #22c55e;
-      color: #000;
-      font-weight: bold;
+    .brand span { color: var(--accent); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .pill-link {
+      color: #eee;
+      text-decoration: none;
+      border: 1px solid #39353f;
+      background: #141218;
+      padding: 8px 14px;
+      border-radius: 24px;
+      font-size: 13px;
       cursor: pointer;
-      border: none;
+      transition: all 0.25s ease;
     }
-    button.del {
-      background: #ef4444;
+    .pill-link:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+    .pill-link.admin-active {
+      border-color: #4ade8055;
+      color: #86efac;
+      background: #0f1f17;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 74px 6vw 40px;
+      max-width: 1300px;
+      margin: auto;
+      animation: fadeSlide 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .hero h1 {
+      font-size: clamp(44px, 9.5vw, 102px);
+      letter-spacing: -0.07em;
+      line-height: 0.98;
+      margin: 18px 0 20px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, #f5f3f6 15%, #b9b4bf 60%, #d7a5ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      max-width: 500px;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin: 28px 0 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      background: #eee;
+      color: #111;
+      border: 0;
+      border-radius: 28px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(215, 165, 255, 0.2);
+    }
+    .btn.alt {
+      background: #18161d;
+      border: 1px solid #36333c;
+      color: #eee;
+    }
+    .btn.alt:hover {
+      border-color: var(--accent);
+      background: #201c27;
+    }
+    .btn.danger {
+      background: #2a1216;
+      border: 1px solid #f8717155;
+      color: #fca5a5;
+    }
+    .btn.danger:hover {
+      background: #dc2626;
       color: #fff;
-      margin-top: 8px;
-      width: 100%;
     }
-    button.logout {
-      background: #374151;
-      color: #fff;
+
+    /* Admin Upload Bar (Only visible when Admin logged in) */
+    .admin-bar {
+      display: none;
+      margin: 0 auto 10px;
+      max-width: 1300px;
+      padding: 0 6vw;
+      animation: fadeSlide 0.45s ease both;
     }
+    .admin-bar.visible { display: block; }
+    .admin-card {
+      background: linear-gradient(145deg, #16131c, #111015);
+      border: 1px solid #382c47;
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    }
+    .admin-info { font-size: 13px; color: #cfc9d6; }
+    .admin-info strong { color: var(--accent); display: block; font-size: 14px; margin-bottom: 2px; }
+    .upload-status { font-size: 12px; color: var(--accent); margin-top: 6px; }
+
+    /* Gallery Section */
+    .section {
+      padding: 24px 6vw 80px;
+      max-width: 1300px;
+      margin: auto;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 16px 0 24px;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter {
+      background: transparent;
+      border: 1px solid #35323a;
+      color: #bbb;
+      padding: 8px 15px;
+      border-radius: 22px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.22s ease;
+    }
+    .filter:hover { border-color: #675e75; color: #fff; }
+    .filter.active {
+      background: #eee;
+      color: #111;
+      border-color: #eee;
+      font-weight: 600;
+    }
+    .search {
+      background: #131216;
+      border: 1px solid #302d34;
+      color: white;
+      border-radius: 22px;
+      padding: 10px 16px;
+      min-width: 200px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.25s ease;
+    }
+    .search:focus { border-color: var(--accent); }
+
+    /* Grid & Cards */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
     }
-    .card {
-      background: #1c1c1c;
-      padding: 10px;
-      border-radius: 10px;
+    .tile {
+      background: #141216;
+      border: 1px solid #242127;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      min-height: 210px;
+      cursor: pointer;
+      animation: rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
-    .card img {
+    .tile:hover {
+      transform: translateY(-4px);
+      border-color: #463a54;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
+    }
+    .tile img, .tile video {
       width: 100%;
-      height: 200px;
+      height: 100%;
+      min-height: 210px;
+      max-height: 440px;
       object-fit: cover;
-      border-radius: 8px;
       display: block;
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .msg {
-      margin-top: 8px;
-      font-size: 13px;
-      color: #a3e635;
+    .tile:hover img, .tile:hover video { transform: scale(1.045); }
+    .badge-type {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #09090bb8;
+      backdrop-filter: blur(8px);
+      border: 1px solid #ffffff1f;
+      color: #eee;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 99px;
     }
-    .hidden {
+    .tile .meta {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 42px 14px 13px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 8px;
+    }
+    .tile .meta span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #e6e2ec;
+    }
+    .empty {
+      padding: 56px 20px;
+      border: 1px dashed #39343e;
+      border-radius: 20px;
+      color: var(--muted);
+      text-align: center;
+      grid-column: 1 / -1;
+      line-height: 1.7;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid #242128;
+      color: #777;
+      padding: 28px 6vw;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    /* Preview & Login Modals */
+    .modal {
       display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.9);
+      backdrop-filter: blur(12px);
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.25s ease both;
+    }
+    .modal.open { display: flex; }
+    .modalbox {
+      max-width: 94vw;
+      max-height: 90vh;
+      position: relative;
+      animation: zoomIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .modalbox img, .modalbox video {
+      max-width: 94vw;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .modalcontrols {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .small { font-size: 12px; padding: 9px 15px; }
+    .close {
+      position: absolute;
+      right: -4px;
+      top: -42px;
+      border: 1px solid #3a3642;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      background: #1c1a21;
+      color: white;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    /* Login Box */
+    .login-card {
+      background: #131117;
+      border: 1px solid #2e2938;
+      border-radius: 22px;
+      padding: 26px 22px;
+      width: min(380px, 92vw);
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .login-card h3 { margin: 0 0 6px; font-size: 20px; }
+    .login-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .field {
+      width: 100%;
+      background: #0b0a0e;
+      border: 1px solid #312c3b;
+      color: #fff;
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 11px;
+      font-size: 14px;
+      outline: none;
+    }
+    .field:focus { border-color: var(--accent); }
+    .login-msg { font-size: 12px; color: #f87171; margin-top: 8px; min-height: 16px; }
+
+    /* Animations */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 700px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+      .tile, .tile img, .tile video { min-height: 155px; }
+      .hero { padding-top: 48px; }
+      .hero h1 { font-size: 52px; }
+      .section { padding-bottom: 50px; }
+    }
+    @media (max-width: 390px) {
+      .grid { grid-template-columns: 1fr; }
+      .tile img, .tile video { max-height: 350px; }
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <h1>Motionbydev</h1>
-    <div id="authStatus">Checking session...</div>
-  </div>
 
-  <!-- Admin Login Box -->
-  <div id="loginBox" class="box">
-    <h3>Admin Login</h3>
-    <input type="email" id="email" placeholder="Admin Email" />
-    <input type="password" id="password" placeholder="Password" />
-    <button id="loginBtn">Login</button>
-    <div id="loginMsg" class="msg"></div>
-  </div>
-
-  <!-- Admin Upload Box (Only visible when logged in as admin) -->
-  <div id="adminPanel" class="box hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-      <h3>Upload New Photo</h3>
-      <button id="logoutBtn" class="logout">Logout</button>
+  <header>
+    <div class="brand">Motion<span>ByDev</span>.</div>
+    <div class="nav-actions">
+      <a class="pill-link" href="https://www.instagram.com/motionby.dev?evlk=a3AzMHpzcHZlNThq&utm_source=qr" target="_blank" rel="noopener">Instagram ↗</a>
+      <button class="pill-link" id="adminToggleBtn">Admin</button>
     </div>
-    <input type="file" id="photoInput" accept="image/*" />
-    <button id="uploadBtn">Upload Photo</button>
-    <div id="uploadMsg" class="msg"></div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Personal visual archive</div>
+    <h1>Every frame<br><em>has a story.</em></h1>
+    <p>A curated collection of photos, videos, places and fleeting moments worth keeping. Welcome to my corner of the internet.</p>
+    <div class="actions">
+      <button class="btn" onclick="document.getElementById('gallery').scrollIntoView({behavior:'smooth'})">Explore archive ↓</button>
+      <a class="btn alt" href="https://www.instagram.com/motionby.dev?evlk=a3AzMHpzcHZlNThq&utm_source=qr" target="_blank" rel="noopener">Follow on Instagram ↗</a>
+    </div>
+  </section>
+
+  <!-- Admin Controls: Only shown when logged in as Admin -->
+  <div class="admin-bar" id="adminBar">
+    <div class="admin-card">
+      <div class="admin-info">
+        <strong id="adminEmailLabel">Admin Mode Active</strong>
+        Upload new photos or videos directly to your public archive.
+        <div class="upload-status" id="uploadStatus"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn" onclick="document.getElementById('upload').click()">＋ Upload Photos & Videos</button>
+        <button class="btn alt" id="logoutBtn">Logout</button>
+      </div>
+      <input id="upload" type="file" accept="image/*,video/*" multiple hidden />
+    </div>
   </div>
 
-  <!-- Public Gallery -->
-  <div id="gallery" class="grid">Loading photos...</div>
+  <section class="section" id="gallery">
+    <div class="eyebrow">The archive</div>
+    <div class="toolbar">
+      <div class="filters">
+        <button class="filter active" data-filter="all">All</button>
+        <button class="filter" data-filter="photo">Photos</button>
+        <button class="filter" data-filter="video">Videos</button>
+        <button class="filter" data-filter="fav">♥ Favourites</button>
+      </div>
+      <input class="search" id="search" placeholder="Search archive…" />
+    </div>
+    <div class="grid" id="grid">
+      <div class="empty">Loading visual archive…</div>
+    </div>
+  </section>
 
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+  <footer class="footer">MotionByDev · Every frame has a story.</footer>
 
+  <!-- Fullscreen Preview Modal -->
+  <div class="modal" id="modal">
+    <div class="modalbox">
+      <button class="close" id="close">×</button>
+      <div id="preview"></div>
+      <div class="modalcontrols">
+        <button class="btn alt small" id="favBtn">♡ Favourite</button>
+        <button class="btn small" id="downloadBtn">Download</button>
+        <button class="btn danger small" id="deleteBtn" style="display:none;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="modal" id="loginModal">
+    <div class="login-card">
+      <button class="close" id="closeLogin" style="top:14px;right:14px;">×</button>
+      <h3>Admin Access</h3>
+      <p>Sign in to upload or manage archive media.</p>
+      <input class="field" id="loginEmail" type="email" placeholder="Admin Email" />
+      <input class="field" id="loginPassword" type="password" placeholder="Password" />
+      <button class="btn" id="loginSubmit" style="width:100%;justify-content:center;">Sign In</button>
+      <div class="login-msg" id="loginMsg"></div>
+    </div>
+  </div>
+
+  <script>
     const SUPABASE_URL = 'https://vbnkigiipkpncmrwuyvm.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZibmtpZ2lpcGtwbmNtcnd1eXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzgyNDMsImV4cCI6MjExMTU1NDI0M30.YxQcX2mFZG15y1Ywsa2c1AdbNRnrtkQjRcBc4lXEZP8';
-    const BUCKET_NAME = 'motionbydev-gallery';
-    const ADMIN_UID = 'c0a91278-c4d9-49de-9097-a2030d6178e3';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZibmtpZ2lpcGtwbmNtcnd1eXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzgyNDMsImV4cCI6MjExMTU1NDI0M30.YxQcX2mFZG15y1Ywsa2c1AdbNRnrtkQjRcBc4lXEZP8';
+    const BUCKET = 'motionbydev-gallery';
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const authStatus = document.getElementById('authStatus');
-    const loginBox = document.getElementById('loginBox');
-    const adminPanel = document.getElementById('adminPanel');
-    const galleryEl = document.getElementById('gallery');
-    const loginMsg = document.getElementById('loginMsg');
-    const uploadMsg = document.getElementById('uploadMsg');
-
+    let files = [];
+    let filter = 'all';
+    let search = '';
     let isAdmin = false;
+    let current = null;
+    let favs = new Set(JSON.parse(localStorage.getItem('mbd_favs') || '[]'));
 
-    function updateUI(user) {
-      isAdmin = !!(user && user.id === ADMIN_UID);
-      if (isAdmin) {
-        authStatus.textContent = `Admin Logged In (${user.email})`;
-        loginBox.classList.add('hidden');
-        adminPanel.classList.remove('hidden');
-      } else if (user) {
-        authStatus.textContent = `Logged in as non-admin (${user.id})`;
-        loginBox.classList.remove('hidden');
-        adminPanel.classList.add('hidden');
-      } else {
-        authStatus.textContent = 'Public View';
-        loginBox.classList.remove('hidden');
-        adminPanel.classList.add('hidden');
-      }
-      loadGallery();
+    const grid = document.getElementById('grid');
+    const input = document.getElementById('upload');
+    const adminBar = document.getElementById('adminBar');
+    const adminToggleBtn = document.getElementById('adminToggleBtn');
+    const uploadStatus = document.getElementById('uploadStatus');
+
+    function isVideoFile(name) {
+      return /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(name);
     }
 
-    document.getElementById('loginBtn').addEventListener('click', async () => {
-      loginMsg.textContent = 'Logging in...';
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
+    function cleanDisplayName(name) {
+      return name.replace(/^\d+-/, '');
+    }
 
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        loginMsg.textContent = `Login failed: ${error.message}`;
-        return;
+    async function checkAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      setAdminState(session?.user || null);
+      sb.auth.onAuthStateChange((_event, session) => {
+        setAdminState(session?.user || null);
+      });
+    }
+
+    function setAdminState(user) {
+      isAdmin = !!user;
+      if (isAdmin) {
+        adminBar.classList.add('visible');
+        adminToggleBtn.textContent = 'Admin ✓';
+        adminToggleBtn.classList.add('admin-active');
+        document.getElementById('adminEmailLabel').textContent = `Admin Logged In (${user.email})`;
+      } else {
+        adminBar.classList.remove('visible');
+        adminToggleBtn.textContent = 'Admin';
+        adminToggleBtn.classList.remove('admin-active');
       }
-      loginMsg.textContent = 'Logged in!';
-      updateUI(data.user);
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await supabase.auth.signOut();
-      updateUI(null);
-    });
-
-    document.getElementById('uploadBtn').addEventListener('click', async () => {
-      const fileInput = document.getElementById('photoInput');
-      const file = fileInput.files[0];
-      if (!file) {
-        uploadMsg.textContent = 'Please select a photo first.';
-        return;
+      if (current) {
+        document.getElementById('deleteBtn').style.display = isAdmin ? 'inline-flex' : 'none';
       }
-
-      uploadMsg.textContent = 'Uploading...';
-      const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-
-      const { error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .upload(safeName, file, { cacheControl: '3600', upsert: false });
-
-      if (error) {
-        uploadMsg.textContent = `Upload failed: ${error.message}`;
-        return;
-      }
-
-      uploadMsg.textContent = 'Photo uploaded successfully!';
-      fileInput.value = '';
-      loadGallery();
-    });
-
-    async function deletePhoto(fileName) {
-      const confirmDelete = confirm(`Delete "${fileName}"?`);
-      if (!confirmDelete) return;
-
-      const { error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .remove([fileName]);
-
-      if (error) {
-        alert(`Delete failed: ${error.message}`);
-        return;
-      }
-      loadGallery();
     }
 
     async function loadGallery() {
-      galleryEl.innerHTML = 'Loading photos...';
-      const { data, error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .list('', { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
+      const { data, error } = await sb.storage.from(BUCKET).list('', {
+        limit: 200,
+        sortBy: { column: 'created_at', order: 'desc' }
+      });
 
       if (error) {
-        galleryEl.innerHTML = `<p>Error loading gallery: ${error.message}</p>`;
+        grid.innerHTML = `<div class="empty">Could not load archive: ${escapeHtml(error.message)}</div>`;
         return;
       }
 
-      const files = (data || []).filter((item) => item.name && !item.name.endsWith('/'));
-      if (files.length === 0) {
-        galleryEl.innerHTML = '<p>No photos found in gallery.</p>';
-        return;
-      }
+      files = (data || [])
+        .filter(item => item.name && item.name !== '.emptyFolderPlaceholder')
+        .map(item => {
+          const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(item.name);
+          return {
+            rawName: item.name,
+            name: cleanDisplayName(item.name),
+            url: pub.publicUrl,
+            type: isVideoFile(item.name) ? 'video' : 'photo'
+          };
+        });
 
-      galleryEl.innerHTML = '';
-      for (const file of files) {
-        const { data: urlData } = supabase.storage
-          .from(BUCKET_NAME)
-          .getPublicUrl(file.name);
-
-        const card = document.createElement('div');
-        card.className = 'card';
-
-        const img = document.createElement('img');
-        img.src = urlData.publicUrl;
-        img.alt = file.name;
-        card.appendChild(img);
-
-        if (isAdmin) {
-          const delBtn = document.createElement('button');
-          delBtn.className = 'del';
-          delBtn.textContent = 'Delete Photo';
-          delBtn.addEventListener('click', () => deletePhoto(file.name));
-          card.appendChild(delBtn);
-        }
-
-        galleryEl.appendChild(card);
-      }
+      render();
     }
 
-    const { data: sessionData } = await supabase.auth.getSession();
-    updateUI(sessionData.session ? sessionData.session.user : null);
+    function render() {
+      const list = files.filter(f =>
+        (filter === 'all' || filter === f.type || (filter === 'fav' && favs.has(f.rawName))) &&
+        f.name.toLowerCase().includes(search)
+      );
 
-    supabase.auth.onAuthStateChange((_event, session) => {
-      updateUI(session ? session.user : null);
+      grid.innerHTML = '';
+      if (!list.length) {
+        grid.innerHTML = '<div class="empty">No photos or videos in this view yet.</div>';
+        return;
+      }
+
+      list.forEach((f, idx) => {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.style.animationDelay = `${Math.min(idx * 0.05, 0.4)}s`;
+
+        const media = f.type === 'video' ? document.createElement('video') : document.createElement('img');
+        media.src = f.url;
+        media.loading = 'lazy';
+        if (f.type === 'video') {
+          media.muted = true;
+          media.playsInline = true;
+          media.loop = true;
+          tile.onmouseenter = () => media.play().catch(() => {});
+          tile.onmouseleave = () => media.pause();
+        }
+        tile.append(media);
+
+        if (f.type === 'video') {
+          const badge = document.createElement('div');
+          badge.className = 'badge-type';
+          badge.textContent = '▶ Video';
+          tile.append(badge);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.innerHTML = `<span>${escapeHtml(f.name)}</span><span>${favs.has(f.rawName) ? '♥' : '♡'}</span>`;
+        tile.append(meta);
+
+        tile.onclick = () => openPreview(f);
+        grid.append(tile);
+      });
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function openPreview(f) {
+      current = f;
+      const p = document.getElementById('preview');
+      p.innerHTML = '';
+      const el = f.type === 'video' ? document.createElement('video') : document.createElement('img');
+      el.src = f.url;
+      if (f.type === 'video') {
+        el.controls = true;
+        el.autoplay = true;
+        el.playsInline = true;
+      }
+      p.append(el);
+
+      document.getElementById('deleteBtn').style.display = isAdmin ? 'inline-flex' : 'none';
+      updateFav();
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function updateFav() {
+      if (!current) return;
+      document.getElementById('favBtn').textContent = favs.has(current.rawName) ? '♥ Favourited' : '♡ Favourite';
+    }
+
+    document.getElementById('favBtn').onclick = () => {
+      if (!current) return;
+      if (favs.has(current.rawName)) favs.delete(current.rawName);
+      else favs.add(current.rawName);
+      localStorage.setItem('mbd_favs', JSON.stringify([...favs]));
+      updateFav();
+      render();
+    };
+
+    document.getElementById('downloadBtn').onclick = async () => {
+      if (!current) return;
+      try {
+        const res = await fetch(current.url);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = current.name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      } catch {
+        window.open(current.url, '_blank');
+      }
+    };
+
+    document.getElementById('deleteBtn').onclick = async () => {
+      if (!isAdmin || !current) return;
+      if (!confirm(`Delete "${current.name}" permanently?`)) return;
+      const { error } = await sb.storage.from(BUCKET).remove([current.rawName]);
+      if (error) {
+        alert('Delete failed: ' + error.message);
+        return;
+      }
+      document.getElementById('modal').classList.remove('open');
+      await loadGallery();
+    };
+
+    input.addEventListener('change', async (e) => {
+      if (!isAdmin) return;
+      const selected = [...e.target.files];
+      if (!selected.length) return;
+
+      for (let i = 0; i < selected.length; i++) {
+        const file = selected[i];
+        uploadStatus.textContent = `Uploading ${i + 1} of ${selected.length}: ${file.name}…`;
+        const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const { error } = await sb.storage.from(BUCKET).upload(safeName, file, {
+          cacheControl: '3600',
+          upsert: false
+        });
+        if (error) {
+          uploadStatus.textContent = `Error uploading ${file.name}: ${error.message}`;
+          return;
+        }
+      }
+
+      input.value = '';
+      uploadStatus.textContent = 'Upload complete!';
+      setTimeout(() => { uploadStatus.textContent = ''; }, 3000);
+      await loadGallery();
     });
+
+    document.querySelectorAll('.filter').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.filter').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        filter = b.dataset.filter;
+        render();
+      };
+    });
+
+    document.getElementById('search').oninput = (e) => {
+      search = e.target.value.toLowerCase();
+      render();
+    };
+
+    document.getElementById('close').onclick = () => {
+      document.getElementById('preview').innerHTML = '';
+      document.getElementById('modal').classList.remove('open');
+    };
+    document.getElementById('modal').onclick = (e) => {
+      if (e.target.id === 'modal') {
+        document.getElementById('preview').innerHTML = '';
+        e.target.classList.remove('open');
+      }
+    };
+
+    // Admin Modal Controls
+    adminToggleBtn.onclick = () => {
+      if (isAdmin) {
+        adminBar.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        document.getElementById('loginMsg').textContent = '';
+        document.getElementById('loginModal').classList.add('open');
+      }
+    };
+    document.getElementById('closeLogin').onclick = () => document.getElementById('loginModal').classList.remove('open');
+    document.getElementById('loginModal').onclick = (e) => {
+      if (e.target.id === 'loginModal') e.target.classList.remove('open');
+    };
+
+    document.getElementById('loginSubmit').onclick = async () => {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const msg = document.getElementById('loginMsg');
+      msg.textContent = 'Signing in…';
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        msg.textContent = error.message;
+        return;
+      }
+      msg.textContent = '';
+      document.getElementById('loginModal').classList.remove('open');
+    };
+
+    document.getElementById('logoutBtn').onclick = async () => {
+      await sb.auth.signOut();
+    };
+
+    checkAuth();
+    loadGallery();
   </script>
 </body>
 </html>
