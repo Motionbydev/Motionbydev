@@ -557,13 +557,15 @@
     }
 
     function cleanDisplayName(name) {
-      return name.replace(/^\d+-/, '');
+      return name
+        .replace(/^\d+-/, '')
+        .replace(/\.[^/.]+$/, '');
     }
 
     function sanitizeBaseName(text) {
       return text
         .trim()
-        .replace(/\.[^/.]+$/, '') // remove extension if typed
+        .replace(/\.[^/.]+$/, '')
         .replace(/[^a-zA-Z0-9._-]/g, '_')
         .replace(/_+/g, '_')
         .replace(/^[_.-]+|[_.-]+$/g, '');
@@ -618,9 +620,13 @@
         .filter(item => item.name && item.name !== '.emptyFolderPlaceholder')
         .map(item => {
           const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(item.name);
+          const extMatch = item.name.match(/(\.[^.]+)$/);
+          const ext = extMatch ? extMatch[1].toLowerCase() : '';
+          const baseTitle = cleanDisplayName(item.name);
           return {
             rawName: item.name,
-            name: cleanDisplayName(item.name),
+            name: baseTitle,
+            downloadName: `${baseTitle}${ext}`,
             url: pub.publicUrl,
             type: isVideoFile(item.name) ? 'video' : 'photo'
           };
@@ -718,7 +724,7 @@
         const blob = await res.blob();
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = current.name;
+        a.download = current.downloadName || current.name;
         a.click();
         URL.revokeObjectURL(a.href);
       } catch {
