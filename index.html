@@ -3,29 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#030305" />
+  <meta name="theme-color" content="#000000" />
   <title>MotionByDev — Visual Archive</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #030305;
-      --surface: #0b090e;
-      --surface-2: #140d17;
-      --line: #281929;
-      --line-hover: #831843;
-      --muted: #988b98;
-      --white: #fdf8fb;
+      --bg: #000000;
+      --surface: #09040b;
+      --surface-2: #140714;
+      --line: #5c1238;
+      --line-bright: #db2777;
+      --white: #ffffff;
+      --pink-soft: #fbcfe8;
       --pink: #f472b6;
-      --pink-deep: #be185d;
-      --pink-glow: rgba(219, 39, 119, 0.24);
+      --pink-mid: #db2777;
+      --pink-deep: #831843;
+      --pink-glow: rgba(219, 39, 119, 0.28);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
       background:
-        radial-gradient(ellipse at 82% -8%, #2d0b22 0%, transparent 46%),
-        radial-gradient(ellipse at 12% 45%, #190714 0%, transparent 50%),
+        radial-gradient(ellipse at 82% -8%, #4a0b2c 0%, transparent 48%),
+        radial-gradient(ellipse at 12% 48%, #290618 0%, transparent 52%),
         var(--bg);
       color: var(--white);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, Arial, sans-serif;
@@ -40,10 +41,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(244, 114, 182, 0.12);
+      border-bottom: 1px solid rgba(244, 114, 182, 0.22);
       position: sticky;
       top: 0;
-      background: rgba(3, 3, 5, 0.84);
+      background: rgba(0, 0, 0, 0.88);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       z-index: 30;
@@ -59,7 +60,7 @@
       text-decoration: none;
     }
     .brand span {
-      background: linear-gradient(135deg, #f9a8d4, #db2777);
+      background: linear-gradient(135deg, #f472b6, #be185d);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -80,7 +81,7 @@
       transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
     }
     .hamburger:hover {
-      border-color: var(--pink-deep);
+      border-color: var(--pink);
       background: var(--surface-2);
       box-shadow: 0 0 18px var(--pink-glow);
     }
@@ -101,12 +102,12 @@
       position: absolute;
       right: 0;
       top: 52px;
-      width: 238px;
-      background: #0d090f;
-      border: 1px solid #38182e;
+      width: 244px;
+      background: #08030a;
+      border: 1px solid var(--line-bright);
       border-radius: 22px 8px 22px 22px;
       padding: 8px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92), 0 0 32px rgba(190, 24, 93, 0.14);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.95), 0 0 34px rgba(219, 39, 119, 0.22);
       animation: dropIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
       z-index: 50;
     }
@@ -120,28 +121,28 @@
       border-radius: 13px;
       border: 0;
       background: transparent;
-      color: #e9d8e4;
+      color: var(--white);
       text-decoration: none;
       font-size: 13.5px;
-      font-weight: 500;
+      font-weight: 550;
       cursor: pointer;
       text-align: left;
       transition: background 0.2s ease, color 0.2s ease;
     }
     .menu-item:hover {
-      background: #1d0f1b;
-      color: #ffffff;
+      background: #220919;
+      color: var(--white);
     }
     .menu-divider {
       height: 1px;
-      background: #241320;
+      background: #3b0d26;
       margin: 5px 8px;
     }
     .menu-badge {
       font-size: 11px;
-      color: var(--muted);
+      color: var(--pink);
+      font-weight: 600;
     }
-    .menu-badge.active { color: #f472b6; font-weight: 600; }
 
     /* Hero with 3-line display */
     .hero {
@@ -155,7 +156,7 @@
       font-size: 11px;
       letter-spacing: 3.2px;
       text-transform: uppercase;
-      font-weight: 600;
+      font-weight: 700;
     }
     .hero h1 {
       font-size: clamp(42px, 8.8vw, 96px);
@@ -164,19 +165,19 @@
       margin: 18px 0 22px;
       font-weight: 800;
     }
-    .hero h1 .line-1 { display: block; color: #ffffff; }
+    .hero h1 .line-1 { display: block; color: var(--white); }
     .hero h1 .line-2 {
       display: block;
-      background: linear-gradient(90deg, #fbcfe8 0%, #db2777 100%);
+      background: linear-gradient(90deg, #f472b6 0%, #be185d 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .hero h1 .line-3 {
       display: block;
-      color: #6b4c62;
+      color: #ffffff;
     }
     .hero p {
-      color: var(--muted);
+      color: var(--white);
       max-width: 490px;
       line-height: 1.72;
       font-size: 15px;
@@ -196,16 +197,16 @@
       gap: 12px;
       padding: 10px 16px;
       border-radius: 999px;
-      background: #0d090f;
-      border: 1px solid #2b1625;
+      background: #0b040d;
+      border: 1px solid var(--line);
       font-size: 12px;
-      color: #cbb8c6;
+      color: var(--white);
     }
     .stats-pill strong { color: var(--pink); font-weight: 700; }
 
     .btn {
-      background: linear-gradient(135deg, #f472b6, #db2777);
-      color: #ffffff;
+      background: linear-gradient(135deg, #f472b6, #be185d);
+      color: var(--white);
       border: 0;
       border-radius: 999px;
       padding: 12px 21px;
@@ -216,33 +217,33 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      box-shadow: 0 8px 24px rgba(219, 39, 119, 0.28);
+      box-shadow: 0 8px 24px rgba(219, 39, 119, 0.32);
       transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
     }
     .btn:hover {
       transform: translateY(-2px);
       filter: brightness(1.08);
-      box-shadow: 0 14px 30px rgba(219, 39, 119, 0.42);
+      box-shadow: 0 14px 30px rgba(219, 39, 119, 0.45);
     }
     .btn.alt {
-      background: #120c14;
-      border: 1px solid #33192b;
-      color: #f3e4ee;
+      background: #120610;
+      border: 1px solid var(--line);
+      color: var(--white);
       box-shadow: none;
     }
     .btn.alt:hover {
-      border-color: var(--pink-deep);
-      background: #1b101e;
+      border-color: var(--pink);
+      background: #21091b;
     }
     .btn.danger {
-      background: #280d14;
-      border: 1px solid #f43f5e55;
-      color: #fda4af;
+      background: #2b0612;
+      border: 1px solid #db2777;
+      color: var(--white);
       box-shadow: none;
     }
     .btn.danger:hover {
-      background: #e11d48;
-      color: #fff;
+      background: #be185d;
+      color: var(--white);
     }
 
     /* Admin Upload Bar */
@@ -255,14 +256,14 @@
     }
     .admin-bar.visible { display: block; }
     .admin-card {
-      background: linear-gradient(145deg, #120b15, #0a070c);
-      border: 1px solid #3c1931;
+      background: linear-gradient(145deg, #160714, #070309);
+      border: 1px solid var(--line-bright);
       border-radius: 26px 10px 26px 10px;
       padding: 18px 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85);
     }
     .admin-top {
       display: flex;
@@ -271,31 +272,32 @@
       align-items: center;
       gap: 14px;
     }
-    .admin-info { font-size: 13px; color: #b9a4b4; }
+    .admin-info { font-size: 13px; color: var(--white); }
     .admin-info strong { color: var(--pink); display: block; font-size: 14px; margin-bottom: 2px; }
-    .upload-status { font-size: 12px; color: #f9a8d4; margin-top: 6px; }
+    .upload-status { font-size: 12px; color: var(--pink); margin-top: 6px; font-weight: 600; }
     .rename-row {
       display: none;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       padding-top: 12px;
-      border-top: 1px solid #291423;
+      border-top: 1px solid var(--line);
     }
     .rename-row.active { display: flex; }
     .rename-input {
       flex: 1;
       min-width: 210px;
-      background: #060408;
-      border: 1px solid #3b1a30;
-      color: #fff;
+      background: #040206;
+      border: 1px solid var(--line);
+      color: var(--white);
       border-radius: 14px;
       padding: 10px 14px;
       font-size: 13px;
       outline: none;
     }
+    .rename-input::placeholder { color: #f9a8d4; }
     .rename-input:focus { border-color: var(--pink); }
-    .selected-hint { font-size: 12px; color: var(--muted); width: 100%; }
+    .selected-hint { font-size: 12px; color: var(--white); width: 100%; }
 
     /* Gallery Section */
     .section {
@@ -313,27 +315,27 @@
     }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; }
     .filter {
-      background: #0b080d;
-      border: 1px solid #291624;
-      color: #b49fb0;
+      background: #0a040c;
+      border: 1px solid var(--line);
+      color: var(--white);
       padding: 8px 16px;
       border-radius: 999px;
       cursor: pointer;
       font-size: 13px;
       transition: all 0.22s ease;
     }
-    .filter:hover { border-color: #6d214f; color: #fff; }
+    .filter:hover { border-color: var(--pink); background: #1a0716; }
     .filter.active {
       background: linear-gradient(135deg, #f472b6, #be185d);
-      color: #ffffff;
+      color: var(--white);
       border-color: transparent;
-      font-weight: 650;
-      box-shadow: 0 6px 18px rgba(190, 24, 93, 0.32);
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(190, 24, 93, 0.36);
     }
     .search {
-      background: #0b080d;
-      border: 1px solid #291624;
-      color: white;
+      background: #0a040c;
+      border: 1px solid var(--line);
+      color: var(--white);
       border-radius: 999px;
       padding: 10px 16px;
       min-width: 215px;
@@ -341,9 +343,10 @@
       outline: none;
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
+    .search::placeholder { color: #f9a8d4; }
     .search:focus {
-      border-color: var(--pink-deep);
-      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.16);
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.2);
     }
 
     /* Variety Editorial Corners + Black & Dark Pink Cards */
@@ -358,8 +361,8 @@
       cursor: pointer;
       border-radius: 30px 10px 30px 10px;
       padding: 1.5px;
-      background: linear-gradient(145deg, #3b152d 0%, #140c16 48%, #6d1946 100%);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+      background: linear-gradient(145deg, #db2777 0%, #170612 50%, #831843 100%);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9);
       animation: rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
       transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.35s ease, box-shadow 0.4s ease;
     }
@@ -368,13 +371,13 @@
     }
     .tile:hover {
       transform: translateY(-6px);
-      background: linear-gradient(145deg, #f472b6 0%, #241022 50%, #be185d 100%);
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.9), 0 0 28px rgba(219, 39, 119, 0.22);
+      background: linear-gradient(145deg, #f472b6 0%, #3b0924 50%, #be185d 100%);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.94), 0 0 28px rgba(219, 39, 119, 0.28);
     }
     .tile-inner {
       width: 100%;
       height: 100%;
-      background: #070609;
+      background: #050207;
       border-radius: inherit;
       overflow: hidden;
       position: relative;
@@ -393,15 +396,16 @@
       position: absolute;
       top: 13px;
       left: 13px;
-      background: rgba(10, 6, 12, 0.78);
+      background: rgba(14, 3, 11, 0.85);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(244, 114, 182, 0.3);
-      color: #fbcfe8;
+      border: 1px solid var(--pink);
+      color: var(--white);
       font-size: 10px;
       letter-spacing: 1px;
       text-transform: uppercase;
       padding: 5px 10px;
       border-radius: 999px;
+      font-weight: 600;
     }
     .tile .meta {
       position: absolute;
@@ -409,7 +413,7 @@
       left: 0;
       right: 0;
       padding: 48px 16px 14px;
-      background: linear-gradient(transparent, rgba(3, 2, 5, 0.94));
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.96));
       font-size: 12.5px;
       display: flex;
       justify-content: space-between;
@@ -420,25 +424,25 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: #fdf2f8;
-      font-weight: 500;
+      color: var(--white);
+      font-weight: 600;
     }
-    .tile .meta span:last-child { color: var(--pink); }
+    .tile .meta span:last-child { color: var(--pink); font-size: 14px; }
 
     /* Skeleton Loader */
     .skeleton {
       min-height: 240px;
       border-radius: 30px 10px 30px 10px;
-      background: linear-gradient(110deg, #0b080d 30%, #1c101d 50%, #0b080d 70%);
+      background: linear-gradient(110deg, #09040b 30%, #2b091d 50%, #09040b 70%);
       background-size: 200% 100%;
       animation: shimmer 1.4s infinite linear;
-      border: 1px solid #241320;
+      border: 1px solid var(--line);
     }
     .empty {
       padding: 58px 20px;
-      border: 1px dashed #3b1a30;
+      border: 1px dashed var(--line);
       border-radius: 26px;
-      color: var(--muted);
+      color: var(--white);
       text-align: center;
       grid-column: 1 / -1;
       line-height: 1.7;
@@ -446,12 +450,12 @@
 
     /* Footer */
     .footer {
-      border-top: 1px solid #1e101b;
-      color: #8b7485;
+      border-top: 1px solid var(--line);
+      color: var(--white);
       padding: 32px 6vw;
       text-align: center;
       font-size: 12px;
-      background: #020203;
+      background: #000000;
     }
 
     /* Preview & Modals */
@@ -459,7 +463,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 1, 4, 0.94);
+      background: rgba(0, 0, 0, 0.95);
       backdrop-filter: blur(18px);
       z-index: 60;
       align-items: center;
@@ -480,14 +484,14 @@
       max-height: 70vh;
       object-fit: contain;
       border-radius: 28px 10px 28px 10px;
-      border: 1px solid #4a1938;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.94), 0 0 36px rgba(190, 24, 93, 0.18);
+      border: 1.5px solid var(--pink-mid);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.95), 0 0 36px rgba(219, 39, 119, 0.26);
     }
     .preview-title {
       margin-top: 11px;
       font-size: 13.5px;
-      color: #fce7f3;
-      font-weight: 500;
+      color: var(--white);
+      font-weight: 600;
     }
     .modalcontrols {
       display: flex;
@@ -501,22 +505,23 @@
       position: absolute;
       right: -2px;
       top: -44px;
-      border: 1px solid #3f1932;
+      border: 1px solid var(--line);
       border-radius: 50%;
       width: 36px;
       height: 36px;
-      background: #140b15;
-      color: #fbcfe8;
+      background: #140510;
+      color: var(--white);
       cursor: pointer;
       font-size: 18px;
     }
+    .close:hover { border-color: var(--pink); }
 
     /* Centered Quality Selector Modal */
     .quality-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.86);
       backdrop-filter: blur(12px);
       z-index: 80;
       align-items: center;
@@ -527,23 +532,23 @@
     .quality-modal.open { display: flex; }
     .quality-card {
       width: min(340px, 92vw);
-      background: linear-gradient(160deg, #130b16, #09070b);
-      border: 1px solid #4d193b;
+      background: linear-gradient(160deg, #190616, #060208);
+      border: 1.5px solid var(--pink-mid);
       border-radius: 28px 10px 28px 10px;
       padding: 22px 18px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.95), 0 0 34px rgba(219, 39, 119, 0.22);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.96), 0 0 34px rgba(219, 39, 119, 0.28);
       animation: zoomIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
       text-align: center;
     }
     .quality-card h4 {
       margin: 0 0 4px;
       font-size: 17px;
-      color: #fdf2f8;
+      color: var(--white);
     }
     .quality-card p {
       margin: 0 0 14px;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--white);
     }
     .quality-list {
       display: flex;
@@ -552,13 +557,13 @@
     }
     .quality-opt {
       width: 100%;
-      background: #0d0810;
-      border: 1px solid #2e1526;
-      color: #fdf2f8;
+      background: #0d030c;
+      border: 1px solid var(--line);
+      color: var(--white);
       padding: 12px 15px;
       border-radius: 14px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 550;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
@@ -566,42 +571,65 @@
       transition: all 0.2s ease;
     }
     .quality-opt:hover {
-      background: #221020;
+      background: #27081e;
       border-color: var(--pink);
       transform: translateY(-1px);
     }
     .quality-opt span {
       font-size: 11px;
       color: var(--pink);
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    /* Login Box */
+    /* Login / Sign-Up Box */
     .login-card {
-      background: linear-gradient(160deg, #130b16, #09070b);
-      border: 1px solid #441835;
+      background: linear-gradient(160deg, #190616, #060208);
+      border: 1.5px solid var(--pink-mid);
       border-radius: 28px 10px 28px 10px;
       padding: 26px 22px;
-      width: min(380px, 92vw);
+      width: min(385px, 92vw);
       position: relative;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.95);
       text-align: left;
     }
-    .login-card h3 { margin: 0 0 6px; font-size: 20px; color: #fdf2f8; }
-    .login-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #09030b;
+      color: var(--white);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, #f472b6, #be185d);
+      color: var(--white);
+      border-color: transparent;
+    }
+    .login-card h3 { margin: 0 0 6px; font-size: 20px; color: var(--white); }
+    .login-card p { margin: 0 0 16px; color: var(--white); font-size: 13px; line-height: 1.5; }
     .field {
       width: 100%;
-      background: #060408;
-      border: 1px solid #33172a;
-      color: #fff;
+      background: #040206;
+      border: 1px solid var(--line);
+      color: var(--white);
       border-radius: 14px;
       padding: 11px 13px;
       margin-bottom: 11px;
       font-size: 14px;
       outline: none;
     }
+    .field::placeholder { color: #f9a8d4; }
     .field:focus { border-color: var(--pink); }
-    .login-msg { font-size: 12px; color: #fb7185; margin-top: 8px; min-height: 16px; }
+    .login-msg { font-size: 12px; color: var(--pink); margin-top: 8px; min-height: 16px; line-height: 1.45; font-weight: 600; }
 
     /* Toast Notification */
     .toast {
@@ -609,13 +637,14 @@
       bottom: 22px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: #160c19;
-      border: 1px solid #591c43;
-      color: #fce7f3;
+      background: #1b0618;
+      border: 1px solid var(--pink);
+      color: var(--white);
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 12.5px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+      font-weight: 600;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.9);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
@@ -688,9 +717,13 @@
           <span class="menu-badge">Email ↗</span>
         </a>
         <div class="menu-divider"></div>
-        <button class="menu-item" id="menuAdminBtn">
-          <span id="menuAdminText">Admin Login</span>
-          <span class="menu-badge" id="menuAdminBadge">●</span>
+        <button class="menu-item" id="menuAuthBtn">
+          <span id="menuAuthText">Login</span>
+          <span class="menu-badge" id="menuAuthBadge">●</span>
+        </button>
+        <button class="menu-item" id="menuLogoutBtn" style="display:none;">
+          <span>Sign Out</span>
+          <span class="menu-badge">Exit</span>
         </button>
       </div>
     </div>
@@ -790,15 +823,19 @@
     </div>
   </div>
 
-  <!-- Admin Login Modal -->
+  <!-- Sign In / Sign Up Modal -->
   <div class="modal" id="loginModal">
     <div class="login-card">
       <button class="close" id="closeLogin" style="top:14px;right:14px;">×</button>
-      <h3>Admin Access</h3>
-      <p>Sign in to upload or manage archive media.</p>
-      <input class="field" id="loginEmail" type="email" placeholder="Admin Email" />
-      <input class="field" id="loginPassword" type="password" placeholder="Password" />
-      <button class="btn" id="loginSubmit" style="width:100%;justify-content:center;">Sign In</button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabSignIn">Login</button>
+        <button class="auth-tab" id="tabSignUp">Create Account</button>
+      </div>
+      <h3 id="authHeading">Login</h3>
+      <p id="authSub">Enter your email and password to continue.</p>
+      <input class="field" id="loginEmail" type="email" placeholder="Your Email" />
+      <input class="field" id="loginPassword" type="password" placeholder="Password (min 6 chars)" />
+      <button class="btn" id="loginSubmit" style="width:100%;justify-content:center;">Continue</button>
       <div class="login-msg" id="loginMsg"></div>
     </div>
   </div>
@@ -809,6 +846,7 @@
     const SUPABASE_URL = 'https://vbnkigiipkpncmrwuyvm.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZibmtpZ2lpcGtwbmNtcnd1eXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzgyNDMsImV4cCI6MjExMTU1NDI0M30.YxQcX2mFZG15y1Ywsa2c1AdbNRnrtkQjRcBc4lXEZP8';
     const BUCKET = 'motionbydev-gallery';
+    const ADMIN_EMAIL = 'devananadhanrs@gmail.com';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -817,7 +855,10 @@
     let pendingFiles = [];
     let filter = 'all';
     let search = '';
+    let currentUser = null;
     let isAdmin = false;
+    let authMode = 'signin';
+    let pendingQualityAction = false;
     let current = null;
     let touchStartX = 0;
     let favs = new Set(JSON.parse(localStorage.getItem('mbd_favs') || '[]'));
@@ -832,6 +873,7 @@
     const menuBtn = document.getElementById('menuBtn');
     const drawerMenu = document.getElementById('drawerMenu');
     const qualityModal = document.getElementById('qualityModal');
+    const loginModal = document.getElementById('loginModal');
     const toastEl = document.getElementById('toast');
 
     let toastTimer;
@@ -878,33 +920,77 @@
 
     async function checkAuth() {
       const { data: { session } } = await sb.auth.getSession();
-      setAdminState(session?.user || null);
+      setUserState(session?.user || null);
       sb.auth.onAuthStateChange((_event, session) => {
-        setAdminState(session?.user || null);
+        setUserState(session?.user || null);
       });
     }
 
-    function setAdminState(user) {
-      isAdmin = !!user;
-      const menuAdminText = document.getElementById('menuAdminText');
-      const menuAdminBadge = document.getElementById('menuAdminBadge');
+    function setUserState(user) {
+      currentUser = user || null;
+      isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+
+      const menuAuthText = document.getElementById('menuAuthText');
+      const menuAuthBadge = document.getElementById('menuAuthBadge');
+      const menuLogoutBtn = document.getElementById('menuLogoutBtn');
+
       if (isAdmin) {
         adminBar.classList.add('visible');
-        menuAdminText.textContent = 'Admin Panel';
-        menuAdminBadge.textContent = 'Active';
-        menuAdminBadge.classList.add('active');
+        menuAuthText.textContent = 'Admin Panel';
+        menuAuthBadge.textContent = 'Active';
+        menuLogoutBtn.style.display = 'flex';
         document.getElementById('adminEmailLabel').textContent = `Admin Logged In (${user.email})`;
+      } else if (currentUser) {
+        adminBar.classList.remove('visible');
+        menuAuthText.textContent = currentUser.email.split('@')[0];
+        menuAuthBadge.textContent = 'Logged In';
+        menuLogoutBtn.style.display = 'flex';
+        resetPendingUpload();
       } else {
         adminBar.classList.remove('visible');
-        menuAdminText.textContent = 'Admin Login';
-        menuAdminBadge.textContent = '●';
-        menuAdminBadge.classList.remove('active');
+        menuAuthText.textContent = 'Login';
+        menuAuthBadge.textContent = '●';
+        menuLogoutBtn.style.display = 'none';
         resetPendingUpload();
       }
+
       if (current) {
         document.getElementById('deleteBtn').style.display = isAdmin ? 'inline-flex' : 'none';
       }
     }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const tabSignIn = document.getElementById('tabSignIn');
+      const tabSignUp = document.getElementById('tabSignUp');
+      const heading = document.getElementById('authHeading');
+      const sub = document.getElementById('authSub');
+      const submitBtn = document.getElementById('loginSubmit');
+
+      if (mode === 'signin') {
+        tabSignIn.classList.add('active');
+        tabSignUp.classList.remove('active');
+        heading.textContent = 'Login';
+        sub.textContent = 'Enter your email and password to continue.';
+        submitBtn.textContent = 'Login';
+      } else {
+        tabSignUp.classList.add('active');
+        tabSignIn.classList.remove('active');
+        heading.textContent = 'Create Account';
+        sub.textContent = 'Register with your email and password to download archive files.';
+        submitBtn.textContent = 'Create Account';
+      }
+      document.getElementById('loginMsg').textContent = '';
+    }
+
+    function openLoginModal(forDownload = false) {
+      pendingQualityAction = forDownload;
+      setAuthMode('signin');
+      loginModal.classList.add('open');
+    }
+
+    document.getElementById('tabSignIn').onclick = () => setAuthMode('signin');
+    document.getElementById('tabSignUp').onclick = () => setAuthMode('signup');
 
     function resetPendingUpload() {
       pendingFiles = [];
@@ -1044,7 +1130,6 @@
     document.getElementById('prevBtn').onclick = () => stepPreview(-1);
     document.getElementById('nextBtn').onclick = () => stepPreview(1);
 
-    // Keyboard & Touch Swipe navigation inside preview
     document.addEventListener('keydown', (e) => {
       if (!document.getElementById('modal').classList.contains('open')) return;
       if (e.key === 'Escape') {
@@ -1085,9 +1170,12 @@
       render();
     };
 
-    // Centered Download Quality Modal
     document.getElementById('downloadBtn').onclick = () => {
       if (!current) return;
+      if (!currentUser) {
+        openLoginModal(true);
+        return;
+      }
       if (current.type === 'video') {
         downloadOriginal(current);
         return;
@@ -1261,34 +1349,82 @@
       if (e.target.id === 'modal') closePreview();
     };
 
-    // Admin Modal Controls via 3-line menu
-    document.getElementById('menuAdminBtn').onclick = () => {
+    document.getElementById('menuAuthBtn').onclick = () => {
       closeMenu();
       if (isAdmin) {
         adminBar.scrollIntoView({ behavior: 'smooth' });
+      } else if (currentUser) {
+        showToast(`Signed in as ${currentUser.email}`);
       } else {
-        document.getElementById('loginMsg').textContent = '';
-        document.getElementById('loginModal').classList.add('open');
+        openLoginModal(false);
       }
     };
-    document.getElementById('closeLogin').onclick = () => document.getElementById('loginModal').classList.remove('open');
-    document.getElementById('loginModal').onclick = (e) => {
-      if (e.target.id === 'loginModal') e.target.classList.remove('open');
+
+    document.getElementById('menuLogoutBtn').onclick = async () => {
+      closeMenu();
+      await sb.auth.signOut();
+      showToast('Signed out');
+    };
+
+    document.getElementById('closeLogin').onclick = () => {
+      pendingQualityAction = false;
+      loginModal.classList.remove('open');
+    };
+    loginModal.onclick = (e) => {
+      if (e.target.id === 'loginModal') {
+        pendingQualityAction = false;
+        loginModal.classList.remove('open');
+      }
     };
 
     document.getElementById('loginSubmit').onclick = async () => {
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
       const msg = document.getElementById('loginMsg');
-      msg.textContent = 'Signing in…';
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        msg.textContent = error.message;
+
+      if (!email || !password) {
+        msg.textContent = 'Please enter email and password.';
         return;
       }
-      msg.textContent = '';
-      document.getElementById('loginModal').classList.remove('open');
-      showToast('Admin signed in');
+
+      if (authMode === 'signin') {
+        msg.textContent = 'Logging in…';
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          msg.textContent = error.message;
+          return;
+        }
+        setUserState(data.user);
+        msg.textContent = '';
+        loginModal.classList.remove('open');
+        showToast('Logged in');
+
+        if (pendingQualityAction && current) {
+          pendingQualityAction = false;
+          if (current.type === 'video') downloadOriginal(current);
+          else qualityModal.classList.add('open');
+        }
+      } else {
+        msg.textContent = 'Creating account…';
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) {
+          msg.textContent = error.message;
+          return;
+        }
+        if (data.session) {
+          setUserState(data.user);
+          msg.textContent = '';
+          loginModal.classList.remove('open');
+          showToast('Account created & logged in');
+          if (pendingQualityAction && current) {
+            pendingQualityAction = false;
+            if (current.type === 'video') downloadOriginal(current);
+            else qualityModal.classList.add('open');
+          }
+        } else {
+          msg.textContent = 'Account created! Check your email to confirm, then login.';
+        }
+      }
     };
 
     document.getElementById('logoutBtn').onclick = async () => {
