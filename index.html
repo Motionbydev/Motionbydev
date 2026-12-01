@@ -169,15 +169,42 @@
       border-radius: 20px;
       padding: 18px 20px;
       display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    }
+    .admin-top {
+      display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 14px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
     }
     .admin-info { font-size: 13px; color: #cfc9d6; }
     .admin-info strong { color: var(--accent); display: block; font-size: 14px; margin-bottom: 2px; }
     .upload-status { font-size: 12px; color: var(--accent); margin-top: 6px; }
+    .rename-row {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid #2b2436;
+    }
+    .rename-row.active { display: flex; }
+    .rename-input {
+      flex: 1;
+      min-width: 210px;
+      background: #0b0a0e;
+      border: 1px solid #3c334a;
+      color: #fff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      outline: none;
+    }
+    .rename-input:focus { border-color: var(--accent); }
+    .selected-hint { font-size: 12px; color: var(--muted); width: 100%; }
 
     /* Gallery Section */
     .section {
@@ -434,16 +461,26 @@
   <!-- Admin Controls: Only shown when logged in as Admin -->
   <div class="admin-bar" id="adminBar">
     <div class="admin-card">
-      <div class="admin-info">
-        <strong id="adminEmailLabel">Admin Mode Active</strong>
-        Upload new photos or videos directly to your public archive.
-        <div class="upload-status" id="uploadStatus"></div>
+      <div class="admin-top">
+        <div class="admin-info">
+          <strong id="adminEmailLabel">Admin Mode Active</strong>
+          Upload new photos or videos directly to your public archive.
+          <div class="upload-status" id="uploadStatus"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn" onclick="document.getElementById('upload').click()">＋ Choose Photos & Videos</button>
+          <button class="btn alt" id="logoutBtn">Logout</button>
+        </div>
+        <input id="upload" type="file" accept="image/*,video/*" multiple hidden />
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn" onclick="document.getElementById('upload').click()">＋ Upload Photos & Videos</button>
-        <button class="btn alt" id="logoutBtn">Logout</button>
+
+      <!-- Rename before upload row -->
+      <div class="rename-row" id="renameRow">
+        <div class="selected-hint" id="selectedHint"></div>
+        <input class="rename-input" id="customNameInput" type="text" placeholder="Optional: Type new image/video name (e.g. sunset-kochi)" />
+        <button class="btn" id="confirmUploadBtn">Upload Now</button>
+        <button class="btn alt" id="cancelUploadBtn">Cancel</button>
       </div>
-      <input id="upload" type="file" accept="image/*,video/*" multiple hidden />
     </div>
   </div>
 
@@ -499,6 +536,7 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let files = [];
+    let pendingFiles = [];
     let filter = 'all';
     let search = '';
     let isAdmin = false;
@@ -510,6 +548,9 @@
     const adminBar = document.getElementById('adminBar');
     const adminToggleBtn = document.getElementById('adminToggleBtn');
     const uploadStatus = document.getElementById('uploadStatus');
+    const renameRow = document.getElementById('renameRow');
+    const customNameInput = document.getElementById('customNameInput');
+    const selectedHint = document.getElementById('selectedHint');
 
     function isVideoFile(name) {
       return /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(name);
@@ -517,6 +558,15 @@
 
     function cleanDisplayName(name) {
       return name.replace(/^\d+-/, '');
+    }
+
+    function sanitizeBaseName(text) {
+      return text
+        .trim()
+        .replace(/\.[^/.]+$/, '') // remove extension if typed
+        .replace(/[^a-zA-Z0-9._-]/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^[_.-]+|[_.-]+$/g, '');
     }
 
     async function checkAuth() {
@@ -538,10 +588,19 @@
         adminBar.classList.remove('visible');
         adminToggleBtn.textContent = 'Admin';
         adminToggleBtn.classList.remove('admin-active');
+        resetPendingUpload();
       }
       if (current) {
         document.getElementById('deleteBtn').style.display = isAdmin ? 'inline-flex' : 'none';
       }
+    }
+
+    function resetPendingUpload() {
+      pendingFiles = [];
+      input.value = '';
+      customNameInput.value = '';
+      selectedHint.textContent = '';
+      renameRow.classList.remove('active');
     }
 
     async function loadGallery() {
@@ -679,30 +738,62 @@
       await loadGallery();
     };
 
-    input.addEventListener('change', async (e) => {
+    input.addEventListener('change', (e) => {
       if (!isAdmin) return;
       const selected = [...e.target.files];
       if (!selected.length) return;
+      pendingFiles = selected;
+      renameRow.classList.add('active');
+      customNameInput.value = '';
+      if (selected.length === 1) {
+        selectedHint.textContent = `Selected: ${selected[0].name} — enter a custom name or leave blank to keep original name.`;
+        customNameInput.placeholder = `New name for ${selected[0].name}`;
+      } else {
+        selectedHint.textContent = `Selected ${selected.length} files — enter a base name (e.g. trip) to name them trip-1, trip-2… or leave blank.`;
+        customNameInput.placeholder = 'Base name for multiple files (optional)';
+      }
+      customNameInput.focus();
+    });
 
-      for (let i = 0; i < selected.length; i++) {
-        const file = selected[i];
-        uploadStatus.textContent = `Uploading ${i + 1} of ${selected.length}: ${file.name}…`;
-        const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const { error } = await sb.storage.from(BUCKET).upload(safeName, file, {
+    document.getElementById('cancelUploadBtn').onclick = resetPendingUpload;
+
+    document.getElementById('confirmUploadBtn').onclick = async () => {
+      if (!isAdmin || !pendingFiles.length) return;
+      const customClean = sanitizeBaseName(customNameInput.value);
+
+      for (let i = 0; i < pendingFiles.length; i++) {
+        const file = pendingFiles[i];
+        const extMatch = file.name.match(/(\.[^.]+)$/);
+        const ext = extMatch ? extMatch[1].toLowerCase() : '';
+        const origBase = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '_');
+
+        let finalName;
+        if (customClean) {
+          finalName = pendingFiles.length > 1
+            ? `${customClean}-${i + 1}${ext}`
+            : `${customClean}${ext}`;
+        } else {
+          finalName = `${origBase}${ext}`;
+        }
+
+        uploadStatus.textContent = `Uploading ${i + 1} of ${pendingFiles.length}: ${finalName}…`;
+        const storagePath = `${Date.now()}-${finalName}`;
+
+        const { error } = await sb.storage.from(BUCKET).upload(storagePath, file, {
           cacheControl: '3600',
           upsert: false
         });
         if (error) {
-          uploadStatus.textContent = `Error uploading ${file.name}: ${error.message}`;
+          uploadStatus.textContent = `Error uploading ${finalName}: ${error.message}`;
           return;
         }
       }
 
-      input.value = '';
+      resetPendingUpload();
       uploadStatus.textContent = 'Upload complete!';
       setTimeout(() => { uploadStatus.textContent = ''; }, 3000);
       await loadGallery();
-    });
+    };
 
     document.querySelectorAll('.filter').forEach(b => {
       b.onclick = () => {
