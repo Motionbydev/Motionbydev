@@ -351,9 +351,9 @@
             id="archiveCountsPill"
             class="inline-flex items-center gap-2 px-4 py-3.5 rounded-full bg-black border border-neutral-800 text-xs sm:text-sm text-neutral-200"
           >
-            <span id="photoCountText" class="font-semibold text-white">3 Photos</span>
+            <span id="photoCountText" class="font-semibold text-white">0 Photos</span>
             <span class="text-neutral-500">&middot;</span>
-            <span id="videoCountText" class="font-semibold text-white">1 Videos</span>
+            <span id="videoCountText" class="font-semibold text-white">0 Videos</span>
           </div>
         </div>
       </section>
@@ -679,49 +679,8 @@
           .trim() || 'Untitled Frame';
       }
 
-      // Initial archive dataset (3 Photos, 1 Video) with clean titles (no visible .jpg extension)
-      let archiveItems = [
-        {
-          id: 'photo-1',
-          type: 'photo',
-          title: 'Midnight Rain Over Kochi',
-          code: 'MBD-01',
-          meta: '35mm · f/1.8 · ISO 800',
-          saved: true,
-          previewUrl:
-            'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=80'
-        },
-        {
-          id: 'photo-2',
-          type: 'photo',
-          title: 'Halogen Shadow Study',
-          code: 'MBD-02',
-          meta: '50mm · f/2.0 · ISO 400',
-          saved: false,
-          previewUrl:
-            'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=80'
-        },
-        {
-          id: 'photo-3',
-          type: 'photo',
-          title: 'Backwaters Dusk Frame',
-          code: 'MBD-03',
-          meta: '24mm · f/2.8 · ISO 640',
-          saved: false,
-          previewUrl:
-            'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=900&q=80'
-        },
-        {
-          id: 'video-1',
-          type: 'video',
-          title: 'Nocturnal Street Motion Reel',
-          code: 'MBD-V01',
-          meta: '24fps · 00:42 · Log-C',
-          saved: false,
-          previewUrl:
-            'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80'
-        }
-      ];
+      // Empty initial archive state: zero external or stock photos/videos on initial load
+      let archiveItems = [];
 
       let activeTab = 'photos';
       let isAdminLoggedIn = true;
@@ -900,7 +859,26 @@
         archiveGrid.innerHTML = filtered
           .map((item) => {
             const cleanTitle = stripMediaExtension(item.title);
-            const fallbackImg = `https://placehold.co/800x600/000000/73133d?text=${encodeURIComponent(item.code)}`;
+            const mediaPreviewHtml =
+              item.type === 'video'
+                ? `
+                  <video
+                    src="${escapeHtml(item.mediaUrl)}"
+                    controls
+                    playsinline
+                    preload="metadata"
+                    class="w-full h-full object-cover bg-black"
+                  ></video>
+                `
+                : `
+                  <img
+                    src="${escapeHtml(item.mediaUrl)}"
+                    alt="${escapeHtml(cleanTitle)}"
+                    loading="lazy"
+                    class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
+                  />
+                `;
+
             const adminControlsHtml = isAdminLoggedIn
               ? `
                 <div class="flex items-center gap-1.5 pt-2 border-t border-neutral-900">
@@ -927,13 +905,7 @@
             return `
               <article class="archive-card-anim group rounded-tr-3xl rounded-bl-3xl rounded-tl-xl rounded-br-xl bg-black border border-neutral-900 hover:border-[#5c0f30] overflow-hidden flex flex-col justify-between transition">
                 <div class="relative aspect-[4/3] bg-black overflow-hidden">
-                  <img
-                    src="${escapeHtml(item.previewUrl)}"
-                    alt="${escapeHtml(cleanTitle)}"
-                    loading="lazy"
-                    onerror="this.onerror=null;this.src='${fallbackImg}';"
-                    class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
-                  />
+                  ${mediaPreviewHtml}
 
                   <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black border border-neutral-800 text-[10px] font-semibold uppercase tracking-wider text-neutral-200">
                     ${item.type === 'video' ? 'Video' : 'Photo'} &middot; ${escapeHtml(item.code)}
@@ -1008,6 +980,9 @@
           renameInput.focus();
         } else if (action === 'delete') {
           if (!isAdminLoggedIn) return;
+          if (targetItem.mediaUrl && targetItem.mediaUrl.startsWith('blob:')) {
+            URL.revokeObjectURL(targetItem.mediaUrl);
+          }
           archiveItems = archiveItems.filter((entry) => entry.id !== id);
           renderArchive();
           showToast(`Deleted "${stripMediaExtension(targetItem.title)}"`);
@@ -1135,9 +1110,7 @@
             code: isVideo ? `MBD-V${codeNum}` : `MBD-${codeNum}`,
             meta: `${sizeMB} MB · Local Upload`,
             saved: false,
-            previewUrl: isVideo
-              ? 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80'
-              : objectUrl
+            mediaUrl: objectUrl
           });
 
           row.innerHTML = `
