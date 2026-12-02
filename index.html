@@ -12,12 +12,12 @@
     rel="stylesheet"
   />
   <style>
+    /* Theme color tokens: pure black base and restrained very dark pink accents */
     :root {
-      --bg-pure-black: #000000;
-      --accent-dark-pink: #5c0f30;
-      --accent-mid-pink: #73133d;
-      --accent-letter-pink: #6b1138;
-      --accent-letter-alt: #580c2b;
+      --bg-pitch-black: #000000;
+      --pink-deep: #4d0c27;
+      --pink-shadow: #580c2b;
+      --pink-letter: #6b1035;
     }
 
     * {
@@ -40,8 +40,8 @@
       overflow-x: hidden;
     }
 
-    /* Full pure #000000 background layer carrying only softly blurred very dark pink "motionbydev" letters */
-    .bg-motion-layer {
+    /* Repeating softly blurred "motionbydev" text layer shifting with scroll */
+    .bg-motionbydev-layer {
       --scroll-y: 0px;
       position: fixed;
       inset: -24% -16%;
@@ -53,7 +53,7 @@
       will-change: transform;
     }
 
-    .motionbydev-stream {
+    .motionbydev-matrix {
       display: flex;
       flex-direction: column;
       gap: 2.25rem;
@@ -73,35 +73,34 @@
       margin-left: -9rem;
     }
 
-    /* Clearly visible very dark pink "motionbydev" letters with soft blur */
-    .blurred-brand-word {
+    .blurred-motion-word {
       font-family: 'Playfair Display', Georgia, serif;
       font-style: italic;
       font-weight: 600;
       font-size: clamp(3.4rem, 10.5vw, 6.8rem);
       line-height: 0.96;
       letter-spacing: -0.02em;
-      color: #6b1138;
+      color: #6b1035;
       opacity: 0.72;
       filter: blur(1.65px);
       -webkit-filter: blur(1.65px);
       user-select: none;
     }
 
-    .motionbydev-row--offset .blurred-brand-word {
+    .motionbydev-row--offset .blurred-motion-word {
       color: #580c2b;
       opacity: 0.68;
       filter: blur(1.75px);
       -webkit-filter: blur(1.75px);
     }
 
-    /* Foreground wrapper above background layer */
-    .foreground-shell {
+    /* Foreground interactive archive above background layer */
+    .foreground-layer {
       position: relative;
       z-index: 10;
     }
 
-    @keyframes cardEnter {
+    @keyframes cardFadeIn {
       from {
         opacity: 0;
         transform: translateY(10px);
@@ -112,11 +111,10 @@
       }
     }
 
-    .archive-card-anim {
-      animation: cardEnter 0.28s ease-out both;
+    .archive-card-enter {
+      animation: cardFadeIn 0.28s ease-out both;
     }
 
-    /* Custom thin scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -127,84 +125,84 @@
     }
 
     ::-webkit-scrollbar-thumb {
-      background: #5c0f30;
+      background: #4d0c27;
       border-radius: 9999px;
     }
   </style>
 </head>
-<body class="bg-black text-neutral-100 antialiased selection:bg-[#5c0f30] selection:text-white">
-  <!-- Full pure black background layer with softly blurred very dark pink "motionbydev" letters -->
-  <div id="motionBgLayer" class="bg-motion-layer" aria-hidden="true">
-    <div class="motionbydev-stream">
+<body class="bg-black text-neutral-100 antialiased selection:bg-[#4d0c27] selection:text-white">
+  <!-- Softly Blurred Repeating "motionbydev" Background Layer -->
+  <div id="motionbydevBgLayer" class="bg-motionbydev-layer" aria-hidden="true">
+    <div class="motionbydev-matrix">
       <div class="motionbydev-row">
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
       </div>
       <div class="motionbydev-row motionbydev-row--offset">
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
       </div>
       <div class="motionbydev-row">
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
       </div>
       <div class="motionbydev-row motionbydev-row--offset">
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
       </div>
       <div class="motionbydev-row">
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
       </div>
       <div class="motionbydev-row motionbydev-row--offset">
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
       </div>
       <div class="motionbydev-row">
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
       </div>
       <div class="motionbydev-row motionbydev-row--offset">
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
       </div>
       <div class="motionbydev-row">
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
-        <span class="blurred-brand-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
+        <span class="blurred-motion-word">motionbydev</span>
       </div>
     </div>
   </div>
 
-  <!-- Slide-out Navigation Drawer Backdrop -->
+  <!-- Slide-out Drawer Backdrop -->
   <div
     id="drawerBackdrop"
     class="fixed inset-0 z-40 bg-black/80 hidden opacity-0 transition-opacity duration-200"
     aria-hidden="true"
   ></div>
 
-  <!-- Slide-out Hamburger Drawer -->
+  <!-- Slide-out Navigation Drawer -->
   <aside
     id="navDrawer"
-    class="fixed top-0 right-0 z-50 h-full w-80 max-w-[86vw] bg-black border-l border-[#5c0f30] translate-x-full transition-transform duration-200 ease-out flex flex-col justify-between p-6"
-    aria-label="Primary navigation drawer"
+    class="fixed top-0 right-0 z-50 h-full w-80 max-w-[86vw] bg-black border-l border-[#4d0c27] translate-x-full transition-transform duration-200 ease-out flex flex-col justify-between p-6"
+    aria-label="Site navigation menu"
   >
     <div class="space-y-6">
       <div class="flex items-center justify-between pb-4 border-b border-neutral-900">
@@ -217,8 +215,8 @@
         <button
           id="closeDrawerBtn"
           type="button"
-          class="h-10 w-10 rounded-xl bg-black border border-neutral-800 hover:border-[#73133d] text-neutral-300 hover:text-white flex items-center justify-center transition cursor-pointer"
-          aria-label="Close menu"
+          aria-label="Close navigation menu"
+          class="h-10 w-10 rounded-xl bg-black border border-neutral-800 hover:border-[#6b1035] text-neutral-300 hover:text-white flex items-center justify-center transition cursor-pointer"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -229,7 +227,7 @@
       <nav class="flex flex-col gap-1.5">
         <a
           href="#top"
-          class="drawer-link px-4 py-3 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#5c0f30] transition"
+          class="drawer-nav-link px-4 py-3 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
         >
           Home
         </a>
@@ -239,38 +237,38 @@
         </div>
         <a
           href="#archive-section"
-          data-nav-filter="photos"
-          class="drawer-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#5c0f30] transition"
+          data-tab-target="photos"
+          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
         >
           Photos
         </a>
         <a
           href="#archive-section"
-          data-nav-filter="videos"
-          class="drawer-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#5c0f30] transition"
+          data-tab-target="videos"
+          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
         >
           Videos
         </a>
         <a
           href="#archive-section"
-          data-nav-filter="saved"
-          class="drawer-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#5c0f30] transition"
+          data-tab-target="saved"
+          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
         >
           Saved
         </a>
 
         <div class="pt-3 pb-1 px-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
-          Admin / Contact
+          Admin &amp; Contact
         </div>
         <a
           href="#admin-section"
-          class="drawer-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#5c0f30] transition"
+          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
         >
           Admin Console
         </a>
         <a
           href="mailto:devananadhanrs@gmail.com"
-          class="drawer-link px-4 py-2.5 rounded-2xl text-xs font-medium text-neutral-300 hover:text-white border border-transparent hover:border-[#5c0f30] break-all transition"
+          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-xs font-medium text-neutral-300 hover:text-white border border-transparent hover:border-[#4d0c27] break-all transition"
         >
           devananadhanrs@gmail.com
         </a>
@@ -282,21 +280,21 @@
           href="https://instagram.com/motionby.dev"
           target="_blank"
           rel="noopener noreferrer"
-          class="drawer-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#5c0f30] transition"
+          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
         >
-          Instagram (motionby.dev)
+          Instagram (@motionby.dev)
         </a>
       </nav>
     </div>
 
     <div class="pt-4 border-t border-neutral-900 text-xs text-neutral-400 space-y-1">
-      <p class="uppercase tracking-[0.18em] text-[10px] text-[#73133d] font-semibold">Motionbydev.</p>
+      <p class="uppercase tracking-[0.18em] text-[10px] text-[#6b1035] font-semibold">Motionbydev.</p>
       <p class="text-neutral-300">Instagram: @motionby.dev</p>
     </div>
   </aside>
 
-  <!-- Main Foreground Content -->
-  <div id="top" class="foreground-shell flex flex-col min-h-screen pb-28">
+  <!-- Foreground Content -->
+  <div id="top" class="foreground-layer flex flex-col min-h-screen pb-28">
     <!-- Top Header Bar -->
     <header class="sticky top-0 z-30 bg-black border-b border-neutral-900">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -309,11 +307,11 @@
         </a>
 
         <button
-          id="menuToggleBtn"
+          id="hamburgerMenuBtn"
           type="button"
           aria-label="Open menu"
           aria-expanded="false"
-          class="h-11 w-11 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#73133d] flex flex-col items-center justify-center gap-1.5 transition cursor-pointer"
+          class="h-11 w-11 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] flex flex-col items-center justify-center gap-1.5 transition cursor-pointer"
         >
           <span class="w-5 h-0.5 bg-neutral-200 rounded-full"></span>
           <span class="w-5 h-0.5 bg-neutral-200 rounded-full"></span>
@@ -326,7 +324,7 @@
       <!-- Hero Section -->
       <section class="space-y-5">
         <div class="inline-flex items-center gap-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-neutral-300">
-          <span class="h-2 w-2 rounded-full bg-[#73133d]"></span>
+          <span class="h-2 w-2 rounded-full bg-[#6b1035]"></span>
           <span>MOTIONBYDEV VISUAL ARCHIVE</span>
         </div>
 
@@ -348,26 +346,23 @@
           </a>
 
           <div
-            id="archiveCountsPill"
+            id="archiveCounterBadge"
             class="inline-flex items-center gap-2 px-4 py-3.5 rounded-full bg-black border border-neutral-800 text-xs sm:text-sm text-neutral-200"
           >
-            <span id="photoCountText" class="font-semibold text-white">0 Photos</span>
+            <span id="livePhotoCount" class="font-semibold text-white">0 Photos</span>
             <span class="text-neutral-500">&middot;</span>
-            <span id="videoCountText" class="font-semibold text-white">0 Videos</span>
+            <span id="liveVideoCount" class="font-semibold text-white">0 Videos</span>
           </div>
         </div>
       </section>
 
-      <!-- Admin Status & Upload Card -->
-      <section id="admin-section" aria-label="Admin upload panel">
-        <div
-          id="adminCard"
-          class="rounded-[1.75rem] bg-black border border-[#5c0f30] p-5 sm:p-7 transition"
-        >
-          <div id="adminLoggedInView" class="space-y-5">
+      <!-- Admin Card -->
+      <section id="admin-section" aria-label="Admin console">
+        <div class="rounded-[1.75rem] bg-black border border-[#4d0c27] p-5 sm:p-7 space-y-5 transition">
+          <div id="adminActiveState" class="space-y-5">
             <div class="space-y-1">
               <div class="flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-[#73133d]"></span>
+                <span class="h-2 w-2 rounded-full bg-[#6b1035]"></span>
                 <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">
                   Admin Logged In
                 </h2>
@@ -382,7 +377,7 @@
 
             <div class="flex flex-wrap items-center gap-3">
               <button
-                id="chooseFilesBtn"
+                id="chooseMediaBtn"
                 type="button"
                 class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white text-black text-xs sm:text-sm font-semibold hover:bg-neutral-200 transition cursor-pointer"
               >
@@ -391,38 +386,36 @@
               </button>
 
               <button
-                id="logoutBtn"
+                id="adminLogoutBtn"
                 type="button"
-                class="inline-flex items-center justify-center px-5 py-3 rounded-full bg-black hover:bg-neutral-950 text-neutral-200 text-xs sm:text-sm font-medium border border-neutral-800 hover:border-[#73133d] transition cursor-pointer"
+                class="inline-flex items-center justify-center px-5 py-3 rounded-full bg-black hover:bg-neutral-950 text-neutral-200 text-xs sm:text-sm font-medium border border-neutral-800 hover:border-[#6b1035] transition cursor-pointer"
               >
                 Logout
               </button>
             </div>
 
             <input
-              id="mediaFileInput"
+              id="filePickerInput"
               type="file"
-              accept="image/*,video/*"
+              accept="image/*,video/*,.jpeg,.jpg,.png,.webp,.mov,.mp4,.webm"
               multiple
               class="hidden"
             />
 
-            <!-- Staged / Uploaded File Queue -->
-            <div id="uploadQueueList" class="hidden pt-3 space-y-2 border-t border-neutral-900"></div>
+            <div id="stagedFilesList" class="hidden pt-3 space-y-2 border-t border-neutral-900"></div>
           </div>
 
-          <!-- Logged Out State -->
-          <div id="adminLoggedOutView" class="hidden space-y-4">
+          <div id="adminSignedOutState" class="hidden space-y-4">
             <div class="space-y-1">
               <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">
-                Admin Session Logged Out
+                Admin Logged Out
               </h2>
               <p class="text-xs sm:text-sm text-neutral-400">
-                Sign back in as <span class="text-neutral-200">devananadhanrs@gmail.com</span> to upload, rename, or remove archive items.
+                Log in as <span class="text-neutral-200">devananadhanrs@gmail.com</span> to stage files or manage items.
               </p>
             </div>
             <button
-              id="reloginBtn"
+              id="adminLoginBtn"
               type="button"
               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-black text-xs sm:text-sm font-semibold hover:bg-neutral-200 transition cursor-pointer"
             >
@@ -436,54 +429,54 @@
       <section id="archive-section" class="space-y-6 pt-2">
         <div class="space-y-4">
           <div class="inline-flex items-center gap-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-neutral-300">
-            <span class="h-2 w-2 rounded-full bg-[#73133d]"></span>
+            <span class="h-2 w-2 rounded-full bg-[#6b1035]"></span>
             <span>THE ARCHIVE</span>
           </div>
 
-          <!-- Filter Tabs -->
-          <div class="flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Archive categories">
+          <!-- Photos, Videos, Saved Tabs -->
+          <div class="flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Archive media filters">
             <button
-              id="tabPhotos"
+              id="filterTabPhotos"
               type="button"
               role="tab"
               aria-selected="true"
-              data-tab="photos"
-              class="archive-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-black transition cursor-pointer"
+              data-filter="photos"
+              class="archive-filter-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-black transition cursor-pointer"
             >
               Photos
             </button>
 
             <button
-              id="tabVideos"
+              id="filterTabVideos"
               type="button"
               role="tab"
               aria-selected="false"
-              data-tab="videos"
-              class="archive-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-black text-neutral-300 border border-neutral-800 hover:border-[#73133d] hover:text-white transition cursor-pointer"
+              data-filter="videos"
+              class="archive-filter-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-black text-neutral-300 border border-neutral-800 hover:border-[#6b1035] hover:text-white transition cursor-pointer"
             >
               Videos
             </button>
 
             <button
-              id="tabSaved"
+              id="filterTabSaved"
               type="button"
               role="tab"
               aria-selected="false"
-              data-tab="saved"
-              class="archive-tab inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-black text-neutral-300 border border-neutral-800 hover:border-[#73133d] hover:text-white transition cursor-pointer"
+              data-filter="saved"
+              class="archive-filter-tab inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-black text-neutral-300 border border-neutral-800 hover:border-[#6b1035] hover:text-white transition cursor-pointer"
             >
-              <span class="text-[#73133d]" aria-hidden="true">&hearts;</span>
+              <span class="text-[#6b1035]" aria-hidden="true">&hearts;</span>
               <span>Saved</span>
             </button>
           </div>
         </div>
 
-        <!-- Archive Cards Grid -->
-        <div id="archiveGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <!-- Media Grid -->
+        <div id="archiveMediaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
         <!-- Empty State -->
         <div
-          id="emptyArchiveState"
+          id="archiveEmptyBox"
           class="hidden rounded-[1.75rem] bg-black border border-neutral-900 p-10 text-center space-y-2"
         >
           <p class="text-sm font-semibold text-white">No frames in this view yet</p>
@@ -497,14 +490,14 @@
 
   <!-- Floating Bottom Navigation Pill Bar -->
   <nav
-    aria-label="Floating bottom browser navigation"
-    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[92vw] max-w-md rounded-full bg-black border border-[#5c0f30] px-2.5 py-2 flex items-center justify-between gap-2"
+    aria-label="Floating bottom navigation bar"
+    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[92vw] max-w-md rounded-full bg-black border border-[#4d0c27] px-2.5 py-2 flex items-center justify-between gap-2"
   >
     <button
-      id="bottomBackBtn"
+      id="bottomNavBackBtn"
       type="button"
-      aria-label="Go back or top"
-      class="h-10 w-10 rounded-full bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#73133d] text-neutral-200 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
+      aria-label="Scroll to top or go back"
+      class="h-10 w-10 rounded-full bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-neutral-200 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
     >
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -519,9 +512,9 @@
         motionbydev.github.io
       </a>
       <button
-        id="bottomRefreshBtn"
+        id="bottomNavReloadBtn"
         type="button"
-        aria-label="Refresh archive view"
+        aria-label="Reload archive"
         class="text-neutral-300 hover:text-white transition cursor-pointer shrink-0"
       >
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -531,10 +524,10 @@
     </div>
 
     <button
-      id="bottomOverflowBtn"
+      id="bottomNavDrawerBtn"
       type="button"
-      aria-label="Open menu drawer"
-      class="h-10 w-10 rounded-full bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#73133d] text-neutral-200 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
+      aria-label="Open menu"
+      class="h-10 w-10 rounded-full bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-neutral-200 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
     >
       <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
         <circle cx="5" cy="12" r="2" />
@@ -544,30 +537,30 @@
     </button>
   </nav>
 
-  <!-- Resolution Export Modal (4K, 2K, 1080p, 720p) -->
+  <!-- Resolution Export Modal -->
   <div
-    id="downloadModal"
+    id="resolutionModal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="downloadModalTitle"
+    aria-labelledby="resolutionModalHeading"
   >
-    <div class="w-full max-w-md rounded-[1.75rem] bg-black border border-[#5c0f30] p-6 space-y-5">
+    <div class="w-full max-w-md rounded-[1.75rem] bg-black border border-[#4d0c27] p-6 space-y-5">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <p class="text-[11px] uppercase tracking-[0.2em] text-[#73133d] font-semibold">
-            Export Frame / Reel
+          <p class="text-[11px] uppercase tracking-[0.2em] text-[#6b1035] font-semibold">
+            Export Resolution
           </p>
-          <h3 id="downloadModalTitle" class="text-lg font-bold text-white mt-1">
+          <h3 id="resolutionModalHeading" class="text-lg font-bold text-white mt-1">
             Select Resolution
           </h3>
-          <p id="downloadItemSubtitle" class="text-xs text-neutral-400 mt-0.5"></p>
+          <p id="resolutionTargetLabel" class="text-xs text-neutral-400 mt-0.5"></p>
         </div>
         <button
-          id="closeModalBtn"
+          id="closeResolutionModalBtn"
           type="button"
-          aria-label="Close download modal"
-          class="h-9 w-9 rounded-xl bg-black border border-neutral-800 hover:border-[#73133d] text-neutral-300 hover:text-white flex items-center justify-center transition cursor-pointer"
+          aria-label="Close resolution modal"
+          class="h-9 w-9 rounded-xl bg-black border border-neutral-800 hover:border-[#6b1035] text-neutral-300 hover:text-white flex items-center justify-center transition cursor-pointer"
         >
           &times;
         </button>
@@ -576,8 +569,8 @@
       <div class="grid grid-cols-2 gap-2.5">
         <button
           type="button"
-          data-res="4K"
-          class="res-option-btn p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#73133d] text-left transition cursor-pointer"
+          data-resolution="4K"
+          class="resolution-choice p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-left transition cursor-pointer"
         >
           <div class="text-sm font-bold text-white">4K</div>
           <div class="text-[11px] text-neutral-400">3840 &times; 2160 &middot; Master</div>
@@ -585,8 +578,8 @@
 
         <button
           type="button"
-          data-res="2K"
-          class="res-option-btn p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#73133d] text-left transition cursor-pointer"
+          data-resolution="2K"
+          class="resolution-choice p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-left transition cursor-pointer"
         >
           <div class="text-sm font-bold text-white">2K</div>
           <div class="text-[11px] text-neutral-400">2560 &times; 1440 &middot; High</div>
@@ -594,8 +587,8 @@
 
         <button
           type="button"
-          data-res="1080p"
-          class="res-option-btn p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#73133d] text-left transition cursor-pointer"
+          data-resolution="1080p"
+          class="resolution-choice p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-left transition cursor-pointer"
         >
           <div class="text-sm font-bold text-white">1080p</div>
           <div class="text-[11px] text-neutral-400">1920 &times; 1080 &middot; Full HD</div>
@@ -603,50 +596,50 @@
 
         <button
           type="button"
-          data-res="720p"
-          class="res-option-btn p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#73133d] text-left transition cursor-pointer"
+          data-resolution="720p"
+          class="resolution-choice p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-left transition cursor-pointer"
         >
           <div class="text-sm font-bold text-white">720p</div>
-          <div class="text-[11px] text-neutral-400">1280 &times; 720 &middot; Fast Web</div>
+          <div class="text-[11px] text-neutral-400">1280 &times; 720 &middot; Standard</div>
         </button>
       </div>
 
-      <p id="downloadStatusMsg" class="text-xs text-neutral-300 min-h-[1.25rem]"></p>
+      <p id="resolutionFeedbackText" class="text-xs text-neutral-300 min-h-[1.25rem]"></p>
     </div>
   </div>
 
-  <!-- Rename Item Modal (Admin) -->
+  <!-- Rename Item Modal -->
   <div
-    id="renameModal"
+    id="renameItemModal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="renameModalTitle"
+    aria-labelledby="renameItemHeading"
   >
     <form
-      id="renameForm"
-      class="w-full max-w-md rounded-[1.75rem] bg-black border border-[#5c0f30] p-6 space-y-4"
+      id="renameItemForm"
+      class="w-full max-w-md rounded-[1.75rem] bg-black border border-[#4d0c27] p-6 space-y-4"
     >
       <div>
-        <p class="text-[11px] uppercase tracking-[0.2em] text-[#73133d] font-semibold">
-          Admin Action
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#6b1035] font-semibold">
+          Admin Console
         </p>
-        <h3 id="renameModalTitle" class="text-lg font-bold text-white mt-1">
-          Rename Archive Item
+        <h3 id="renameItemHeading" class="text-lg font-bold text-white mt-1">
+          Rename Item
         </h3>
       </div>
 
       <input
-        id="renameInput"
+        id="renameItemInput"
         type="text"
         required
-        class="w-full px-4 py-3 rounded-2xl bg-black border border-neutral-800 focus:border-[#73133d] focus:outline-none text-sm text-white"
-        placeholder="Enter clean title"
+        class="w-full px-4 py-3 rounded-2xl bg-black border border-neutral-800 focus:border-[#6b1035] focus:outline-none text-sm text-white"
+        placeholder="Enter item title"
       />
 
       <div class="flex justify-end gap-2.5 pt-1">
         <button
-          id="cancelRenameBtn"
+          id="cancelRenameModalBtn"
           type="button"
           class="px-4 py-2.5 rounded-full bg-black border border-neutral-800 text-xs font-medium text-neutral-300 hover:text-white transition cursor-pointer"
         >
@@ -656,134 +649,169 @@
           type="submit"
           class="px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-neutral-200 transition cursor-pointer"
         >
-          Save Title
+          Save
         </button>
       </div>
     </form>
   </div>
 
-  <!-- Non-blocking Toast Message -->
+  <!-- Subtle Notification Banner -->
   <div
-    id="toastBox"
-    class="fixed top-20 right-4 z-50 hidden max-w-xs rounded-2xl bg-black border border-[#5c0f30] px-4 py-3 text-xs font-medium text-white"
+    id="statusToast"
+    class="fixed top-20 right-4 z-50 hidden max-w-xs rounded-2xl bg-black border border-[#4d0c27] px-4 py-3 text-xs font-medium text-white"
     role="status"
   ></div>
 
   <script>
-    (function () {
-      const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
+    // =========================================================================
+    // SUPABASE STORAGE CONFIGURATION
+    // Set SUPABASE_URL and SUPABASE_ANON_KEY to load files automatically from
+    // the public bucket 'motionbydev-gallery' on page load.
+    // =========================================================================
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+    const SUPABASE_BUCKET = 'motionbydev-gallery';
 
-      function stripMediaExtension(name) {
-        return String(name || '')
-          .replace(/\.(jpe?g|png|webp|gif|heic|heif|mp4|mov|webm|mkv)$/i, '')
-          .trim() || 'Untitled Frame';
+    (function () {
+      const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+      const IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|gif|heic|heif)$/i;
+      const VIDEO_EXTENSIONS = /\.(mov|mp4|webm|m4v|mkv)$/i;
+
+      /**
+       * Strips known media extensions and timestamp prefixes for clean display titles.
+       */
+      function cleanTitle(rawName) {
+        return (
+          String(rawName || '')
+            .replace(/\.(jpe?g|png|webp|gif|heic|heif|mov|mp4|webm|m4v|mkv)$/i, '')
+            .replace(/^\d{10,}-/, '')
+            .trim() || 'Untitled Frame'
+        );
       }
 
-      // Empty initial archive state: zero external or stock photos/videos on initial load
-      let archiveItems = [];
+      /**
+       * Classifies a file or storage object into 'photo', 'video', or null.
+       */
+      function detectMediaType(filename, mimeType) {
+        const mime = String(mimeType || '').toLowerCase();
+        const name = String(filename || '').toLowerCase();
+        if (mime.startsWith('video/') || VIDEO_EXTENSIONS.test(name)) {
+          return 'video';
+        }
+        if (mime.startsWith('image/') || IMAGE_EXTENSIONS.test(name)) {
+          return 'photo';
+        }
+        return null;
+      }
 
-      let activeTab = 'photos';
-      let isAdminLoggedIn = true;
-      let pendingDownloadItem = null;
-      let pendingRenameId = null;
+      let items = [];
+      let currentTab = 'photos';
+      let isLoggedIn = true;
+      let activeExportItem = null;
+      let activeRenameId = null;
 
-      // DOM References (no on-screen debug banner or debug error box)
-      const motionBgLayer = document.getElementById('motionBgLayer');
-      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      // DOM references
+      const bgLayer = document.getElementById('motionbydevBgLayer');
+      const hamburgerMenuBtn = document.getElementById('hamburgerMenuBtn');
       const closeDrawerBtn = document.getElementById('closeDrawerBtn');
       const navDrawer = document.getElementById('navDrawer');
       const drawerBackdrop = document.getElementById('drawerBackdrop');
-      const drawerLinks = document.querySelectorAll('.drawer-link');
+      const drawerNavLinks = document.querySelectorAll('.drawer-nav-link');
 
-      const photoCountText = document.getElementById('photoCountText');
-      const videoCountText = document.getElementById('videoCountText');
+      const livePhotoCount = document.getElementById('livePhotoCount');
+      const liveVideoCount = document.getElementById('liveVideoCount');
 
-      const adminLoggedInView = document.getElementById('adminLoggedInView');
-      const adminLoggedOutView = document.getElementById('adminLoggedOutView');
-      const chooseFilesBtn = document.getElementById('chooseFilesBtn');
-      const logoutBtn = document.getElementById('logoutBtn');
-      const reloginBtn = document.getElementById('reloginBtn');
-      const mediaFileInput = document.getElementById('mediaFileInput');
-      const uploadQueueList = document.getElementById('uploadQueueList');
+      const adminActiveState = document.getElementById('adminActiveState');
+      const adminSignedOutState = document.getElementById('adminSignedOutState');
+      const chooseMediaBtn = document.getElementById('chooseMediaBtn');
+      const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+      const adminLoginBtn = document.getElementById('adminLoginBtn');
+      const filePickerInput = document.getElementById('filePickerInput');
+      const stagedFilesList = document.getElementById('stagedFilesList');
 
-      const archiveGrid = document.getElementById('archiveGrid');
-      const emptyArchiveState = document.getElementById('emptyArchiveState');
-      const archiveTabs = document.querySelectorAll('.archive-tab');
+      const archiveMediaGrid = document.getElementById('archiveMediaGrid');
+      const archiveEmptyBox = document.getElementById('archiveEmptyBox');
+      const archiveFilterTabs = document.querySelectorAll('.archive-filter-tab');
 
-      const bottomBackBtn = document.getElementById('bottomBackBtn');
-      const bottomRefreshBtn = document.getElementById('bottomRefreshBtn');
-      const bottomOverflowBtn = document.getElementById('bottomOverflowBtn');
+      const bottomNavBackBtn = document.getElementById('bottomNavBackBtn');
+      const bottomNavReloadBtn = document.getElementById('bottomNavReloadBtn');
+      const bottomNavDrawerBtn = document.getElementById('bottomNavDrawerBtn');
 
-      const downloadModal = document.getElementById('downloadModal');
-      const closeModalBtn = document.getElementById('closeModalBtn');
-      const downloadItemSubtitle = document.getElementById('downloadItemSubtitle');
-      const downloadStatusMsg = document.getElementById('downloadStatusMsg');
-      const resOptionBtns = document.querySelectorAll('.res-option-btn');
+      const resolutionModal = document.getElementById('resolutionModal');
+      const closeResolutionModalBtn = document.getElementById('closeResolutionModalBtn');
+      const resolutionTargetLabel = document.getElementById('resolutionTargetLabel');
+      const resolutionFeedbackText = document.getElementById('resolutionFeedbackText');
+      const resolutionChoices = document.querySelectorAll('.resolution-choice');
 
-      const renameModal = document.getElementById('renameModal');
-      const renameForm = document.getElementById('renameForm');
-      const renameInput = document.getElementById('renameInput');
-      const cancelRenameBtn = document.getElementById('cancelRenameBtn');
+      const renameItemModal = document.getElementById('renameItemModal');
+      const renameItemForm = document.getElementById('renameItemForm');
+      const renameItemInput = document.getElementById('renameItemInput');
+      const cancelRenameModalBtn = document.getElementById('cancelRenameModalBtn');
 
-      const toastBox = document.getElementById('toastBox');
-      let toastTimer = null;
+      const statusToast = document.getElementById('statusToast');
+      let toastTimeout = null;
 
-      function showToast(message) {
-        if (!toastBox) return;
-        toastBox.textContent = message;
-        toastBox.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastBox.classList.add('hidden');
+      /**
+       * Displays a brief non-intrusive toast message.
+       */
+      function notify(message) {
+        if (!statusToast) return;
+        statusToast.textContent = message;
+        statusToast.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          statusToast.classList.add('hidden');
         }, 2800);
       }
 
-      // Smoothly shift blurred background layer with scroll
-      function syncScrollParallax() {
-        if (!motionBgLayer) return;
-        const scrollY = window.scrollY || window.pageYOffset || 0;
-        motionBgLayer.style.setProperty('--scroll-y', `${scrollY.toFixed(1)}px`);
+      /**
+       * Updates --scroll-y on the blurred background layer during page scroll.
+       */
+      function updateScrollOffset() {
+        if (!bgLayer) return;
+        const y = window.scrollY || window.pageYOffset || 0;
+        bgLayer.style.setProperty('--scroll-y', `${y.toFixed(1)}px`);
       }
 
-      window.addEventListener('scroll', syncScrollParallax, { passive: true });
-      syncScrollParallax();
+      window.addEventListener('scroll', updateScrollOffset, { passive: true });
+      updateScrollOffset();
 
-      // Hamburger drawer controls
-      function openDrawer() {
+      // Slide-out menu drawer handlers
+      function showDrawer() {
         navDrawer.classList.remove('translate-x-full');
         drawerBackdrop.classList.remove('hidden');
         requestAnimationFrame(() => {
           drawerBackdrop.classList.remove('opacity-0');
         });
-        menuToggleBtn.setAttribute('aria-expanded', 'true');
+        hamburgerMenuBtn.setAttribute('aria-expanded', 'true');
       }
 
-      function closeDrawer() {
+      function hideDrawer() {
         navDrawer.classList.add('translate-x-full');
         drawerBackdrop.classList.add('opacity-0');
-        menuToggleBtn.setAttribute('aria-expanded', 'false');
+        hamburgerMenuBtn.setAttribute('aria-expanded', 'false');
         setTimeout(() => {
           drawerBackdrop.classList.add('hidden');
         }, 200);
       }
 
-      menuToggleBtn.addEventListener('click', openDrawer);
-      bottomOverflowBtn.addEventListener('click', openDrawer);
-      closeDrawerBtn.addEventListener('click', closeDrawer);
-      drawerBackdrop.addEventListener('click', closeDrawer);
+      hamburgerMenuBtn.addEventListener('click', showDrawer);
+      bottomNavDrawerBtn.addEventListener('click', showDrawer);
+      closeDrawerBtn.addEventListener('click', hideDrawer);
+      drawerBackdrop.addEventListener('click', hideDrawer);
 
-      drawerLinks.forEach((link) => {
+      drawerNavLinks.forEach((link) => {
         link.addEventListener('click', () => {
-          const filter = link.getAttribute('data-nav-filter');
-          if (filter) {
-            setActiveTab(filter);
+          const targetFilter = link.getAttribute('data-tab-target');
+          if (targetFilter) {
+            selectTab(targetFilter);
           }
-          closeDrawer();
+          hideDrawer();
         });
       });
 
-      // Floating bottom pill controls
-      bottomBackBtn.addEventListener('click', () => {
+      // Bottom navigation bar actions
+      bottomNavBackBtn.addEventListener('click', () => {
         if (window.scrollY > 40) {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else if (window.history.length > 1) {
@@ -791,110 +819,99 @@
         }
       });
 
-      bottomRefreshBtn.addEventListener('click', () => {
-        renderArchive();
-        showToast('Archive view refreshed');
+      bottomNavReloadBtn.addEventListener('click', () => {
+        loadArchiveData();
+        notify('Refreshing archive');
       });
 
-      // Update photo & video count pill
-      function updateCounts() {
-        const photos = archiveItems.filter((item) => item.type === 'photo').length;
-        const videos = archiveItems.filter((item) => item.type === 'video').length;
-        photoCountText.textContent = `${photos} Photos`;
-        videoCountText.textContent = `${videos} Videos`;
+      /**
+       * Refreshes the live photo and video count badge in the hero section.
+       */
+      function updateMediaCounters() {
+        const photoTotal = items.filter((entry) => entry.type === 'photo').length;
+        const videoTotal = items.filter((entry) => entry.type === 'video').length;
+        livePhotoCount.textContent = `${photoTotal} Photos`;
+        liveVideoCount.textContent = `${videoTotal} Videos`;
       }
 
-      // Tab state synchronization
-      function setActiveTab(tabName) {
-        activeTab = tabName;
-
-        archiveTabs.forEach((btn) => {
-          const isSelected = btn.getAttribute('data-tab') === tabName;
-          btn.setAttribute('aria-selected', String(isSelected));
-          if (isSelected) {
-            btn.className =
-              'archive-tab inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-black transition cursor-pointer';
+      /**
+       * Switches active tab across 'photos', 'videos', and 'saved'.
+       */
+      function selectTab(tabName) {
+        currentTab = tabName;
+        archiveFilterTabs.forEach((tabBtn) => {
+          const selected = tabBtn.getAttribute('data-filter') === tabName;
+          tabBtn.setAttribute('aria-selected', String(selected));
+          if (selected) {
+            tabBtn.className =
+              'archive-filter-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-black transition cursor-pointer';
           } else {
-            btn.className =
-              'archive-tab inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-black text-neutral-300 border border-neutral-800 hover:border-[#73133d] hover:text-white transition cursor-pointer';
+            tabBtn.className =
+              'archive-filter-tab inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-black text-neutral-300 border border-neutral-800 hover:border-[#6b1035] hover:text-white transition cursor-pointer';
           }
         });
-
-        renderArchive();
+        renderArchiveGrid();
       }
 
-      archiveTabs.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          setActiveTab(btn.getAttribute('data-tab'));
+      archiveFilterTabs.forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+          selectTab(tabBtn.getAttribute('data-filter'));
         });
       });
 
-      function escapeHtml(str) {
-        return String(str)
+      function escapeHtml(value) {
+        return String(value)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
       }
 
-      // Render archive items based on active tab
-      function renderArchive() {
-        updateCounts();
+      /**
+       * Renders archive items for the current filter tab or shows the empty state.
+       */
+      function renderArchiveGrid() {
+        updateMediaCounters();
 
-        const filtered = archiveItems.filter((item) => {
-          if (activeTab === 'photos') return item.type === 'photo';
-          if (activeTab === 'videos') return item.type === 'video';
-          if (activeTab === 'saved') return Boolean(item.saved);
+        const visibleItems = items.filter((entry) => {
+          if (currentTab === 'photos') return entry.type === 'photo';
+          if (currentTab === 'videos') return entry.type === 'video';
+          if (currentTab === 'saved') return Boolean(entry.saved);
           return true;
         });
 
-        if (filtered.length === 0) {
-          archiveGrid.innerHTML = '';
-          emptyArchiveState.classList.remove('hidden');
+        if (visibleItems.length === 0) {
+          archiveMediaGrid.innerHTML = '';
+          archiveEmptyBox.classList.remove('hidden');
           return;
         }
 
-        emptyArchiveState.classList.add('hidden');
+        archiveEmptyBox.classList.add('hidden');
 
-        archiveGrid.innerHTML = filtered
-          .map((item) => {
-            const cleanTitle = stripMediaExtension(item.title);
-            const mediaPreviewHtml =
-              item.type === 'video'
-                ? `
-                  <video
-                    src="${escapeHtml(item.mediaUrl)}"
-                    controls
-                    playsinline
-                    preload="metadata"
-                    class="w-full h-full object-cover bg-black"
-                  ></video>
-                `
-                : `
-                  <img
-                    src="${escapeHtml(item.mediaUrl)}"
-                    alt="${escapeHtml(cleanTitle)}"
-                    loading="lazy"
-                    class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
-                  />
-                `;
+        archiveMediaGrid.innerHTML = visibleItems
+          .map((entry) => {
+            const title = cleanTitle(entry.title);
+            const mediaElement =
+              entry.type === 'video'
+                ? `<video src="${escapeHtml(entry.url)}" controls playsinline preload="metadata" class="w-full h-full object-cover bg-black"></video>`
+                : `<img src="${escapeHtml(entry.url)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" />`;
 
-            const adminControlsHtml = isAdminLoggedIn
+            const adminActions = isLoggedIn
               ? `
                 <div class="flex items-center gap-1.5 pt-2 border-t border-neutral-900">
                   <button
                     type="button"
-                    data-action="rename"
-                    data-id="${item.id}"
-                    class="flex-1 py-1.5 px-2.5 rounded-xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#73133d] text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
+                    data-card-action="rename"
+                    data-item-id="${escapeHtml(entry.id)}"
+                    class="flex-1 py-1.5 px-2.5 rounded-xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
                   >
                     Rename
                   </button>
                   <button
                     type="button"
-                    data-action="delete"
-                    data-id="${item.id}"
-                    class="flex-1 py-1.5 px-2.5 rounded-xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#73133d] text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
+                    data-card-action="delete"
+                    data-item-id="${escapeHtml(entry.id)}"
+                    class="flex-1 py-1.5 px-2.5 rounded-xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
                   >
                     Delete
                   </button>
@@ -903,47 +920,45 @@
               : '';
 
             return `
-              <article class="archive-card-anim group rounded-tr-3xl rounded-bl-3xl rounded-tl-xl rounded-br-xl bg-black border border-neutral-900 hover:border-[#5c0f30] overflow-hidden flex flex-col justify-between transition">
+              <article class="archive-card-enter group rounded-tr-3xl rounded-bl-3xl rounded-tl-xl rounded-br-xl bg-black border border-neutral-900 hover:border-[#4d0c27] overflow-hidden flex flex-col justify-between transition">
                 <div class="relative aspect-[4/3] bg-black overflow-hidden">
-                  ${mediaPreviewHtml}
-
+                  ${mediaElement}
                   <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black border border-neutral-800 text-[10px] font-semibold uppercase tracking-wider text-neutral-200">
-                    ${item.type === 'video' ? 'Video' : 'Photo'} &middot; ${escapeHtml(item.code)}
+                    ${entry.type === 'video' ? 'Video' : 'Photo'} &middot; ${escapeHtml(entry.code)}
                   </span>
-
                   <button
                     type="button"
-                    data-action="save"
-                    data-id="${item.id}"
-                    aria-label="${item.saved ? 'Remove from saved' : 'Save item'}"
+                    data-card-action="save"
+                    data-item-id="${escapeHtml(entry.id)}"
+                    aria-label="${entry.saved ? 'Remove saved' : 'Save item'}"
                     class="absolute top-3 right-3 h-9 w-9 rounded-full bg-black hover:bg-neutral-950 border ${
-                      item.saved ? 'border-[#73133d] text-[#73133d]' : 'border-neutral-800 text-neutral-300'
+                      entry.saved ? 'border-[#6b1035] text-[#6b1035]' : 'border-neutral-800 text-neutral-300'
                     } flex items-center justify-center text-sm transition cursor-pointer"
                   >
-                    ${item.saved ? '&hearts;' : '&#9825;'}
+                    ${entry.saved ? '&hearts;' : '&#9825;'}
                   </button>
                 </div>
 
                 <div class="p-4 space-y-3 bg-black">
                   <div>
                     <h3 class="text-sm sm:text-base font-bold text-white truncate">
-                      ${escapeHtml(cleanTitle)}
+                      ${escapeHtml(title)}
                     </h3>
                     <p class="text-xs text-neutral-400 mt-0.5">
-                      ${escapeHtml(item.meta)}
+                      ${escapeHtml(entry.meta)}
                     </p>
                   </div>
 
                   <button
                     type="button"
-                    data-action="download"
-                    data-id="${item.id}"
+                    data-card-action="download"
+                    data-item-id="${escapeHtml(entry.id)}"
                     class="w-full py-2.5 px-4 rounded-full bg-white hover:bg-neutral-200 text-black text-xs font-semibold transition cursor-pointer"
                   >
                     Download
                   </button>
 
-                  ${adminControlsHtml}
+                  ${adminActions}
                 </div>
               </article>
             `;
@@ -951,182 +966,281 @@
           .join('');
       }
 
-      // Handle actions inside archive cards (Download, Save, Rename, Delete)
-      archiveGrid.addEventListener('click', (event) => {
-        const actionBtn = event.target.closest('[data-action]');
-        if (!actionBtn) return;
+      // Card button delegation for save, download, rename, and delete
+      archiveMediaGrid.addEventListener('click', (event) => {
+        const trigger = event.target.closest('[data-card-action]');
+        if (!trigger) return;
 
-        const action = actionBtn.getAttribute('data-action');
-        const id = actionBtn.getAttribute('data-id');
-        const targetItem = archiveItems.find((entry) => entry.id === id);
-        if (!targetItem) return;
+        const action = trigger.getAttribute('data-card-action');
+        const id = trigger.getAttribute('data-item-id');
+        const target = items.find((entry) => entry.id === id);
+        if (!target) return;
 
-        if (action === 'download') {
-          openDownloadModal(targetItem);
-        } else if (action === 'save') {
-          targetItem.saved = !targetItem.saved;
-          renderArchive();
-          showToast(
-            targetItem.saved
-              ? `Saved "${stripMediaExtension(targetItem.title)}" to Saved`
-              : `Removed "${stripMediaExtension(targetItem.title)}" from Saved`
-          );
+        if (action === 'save') {
+          target.saved = !target.saved;
+          renderArchiveGrid();
+          notify(target.saved ? `Saved "${cleanTitle(target.title)}"` : `Removed "${cleanTitle(target.title)}"`);
+        } else if (action === 'download') {
+          openResolutionDialog(target);
         } else if (action === 'rename') {
-          if (!isAdminLoggedIn) return;
-          pendingRenameId = targetItem.id;
-          renameInput.value = stripMediaExtension(targetItem.title);
-          renameModal.classList.remove('hidden');
-          renameModal.classList.add('flex');
-          renameInput.focus();
+          if (!isLoggedIn) return;
+          activeRenameId = target.id;
+          renameItemInput.value = cleanTitle(target.title);
+          renameItemModal.classList.remove('hidden');
+          renameItemModal.classList.add('flex');
+          renameItemInput.focus();
         } else if (action === 'delete') {
-          if (!isAdminLoggedIn) return;
-          if (targetItem.mediaUrl && targetItem.mediaUrl.startsWith('blob:')) {
-            URL.revokeObjectURL(targetItem.mediaUrl);
+          if (!isLoggedIn) return;
+          if (target.url && target.url.startsWith('blob:')) {
+            URL.revokeObjectURL(target.url);
           }
-          archiveItems = archiveItems.filter((entry) => entry.id !== id);
-          renderArchive();
-          showToast(`Deleted "${stripMediaExtension(targetItem.title)}"`);
+          items = items.filter((entry) => entry.id !== id);
+          renderArchiveGrid();
+          notify(`Deleted "${cleanTitle(target.title)}"`);
         }
       });
 
-      // Download Resolution Modal logic
-      function openDownloadModal(item) {
-        pendingDownloadItem = item;
-        downloadItemSubtitle.textContent = `${stripMediaExtension(item.title)} (${item.code})`;
-        downloadStatusMsg.textContent = '';
-        downloadModal.classList.remove('hidden');
-        downloadModal.classList.add('flex');
+      // Resolution export modal handlers
+      function openResolutionDialog(item) {
+        activeExportItem = item;
+        resolutionTargetLabel.textContent = `${cleanTitle(item.title)} (${item.code})`;
+        resolutionFeedbackText.textContent = '';
+        resolutionModal.classList.remove('hidden');
+        resolutionModal.classList.add('flex');
       }
 
-      function closeDownloadModal() {
-        pendingDownloadItem = null;
-        downloadModal.classList.add('hidden');
-        downloadModal.classList.remove('flex');
+      function closeResolutionDialog() {
+        activeExportItem = null;
+        resolutionModal.classList.add('hidden');
+        resolutionModal.classList.remove('flex');
       }
 
-      closeModalBtn.addEventListener('click', closeDownloadModal);
-      downloadModal.addEventListener('click', (e) => {
-        if (e.target === downloadModal) closeDownloadModal();
+      closeResolutionModalBtn.addEventListener('click', closeResolutionDialog);
+      resolutionModal.addEventListener('click', (event) => {
+        if (event.target === resolutionModal) closeResolutionDialog();
       });
 
-      resOptionBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const resolution = btn.getAttribute('data-res');
-          if (!pendingDownloadItem) return;
-          const cleanName = stripMediaExtension(pendingDownloadItem.title);
-          const fileSlug = cleanName
+      resolutionChoices.forEach((choice) => {
+        choice.addEventListener('click', () => {
+          if (!activeExportItem) return;
+          const res = choice.getAttribute('data-resolution');
+          const baseName = cleanTitle(activeExportItem.title)
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/(^-|-$)/g, '');
-          const ext = pendingDownloadItem.type === 'video' ? 'mp4' : 'jpg';
-          const fileName = `${fileSlug || 'motionbydev'}-${resolution}.${ext}`;
+          const ext = activeExportItem.type === 'video' ? 'mp4' : 'jpg';
+          const outName = `${baseName || 'motionbydev'}-${res}.${ext}`;
 
-          downloadStatusMsg.textContent = `Preparing ${cleanName} (${resolution})...`;
-          showToast(`Export queued: ${fileName}`);
+          if (activeExportItem.url) {
+            const link = document.createElement('a');
+            link.href = activeExportItem.url;
+            link.download = outName;
+            link.rel = 'noopener';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }
 
-          setTimeout(() => {
-            closeDownloadModal();
-          }, 700);
+          resolutionFeedbackText.textContent = `Exporting ${outName} (${res})...`;
+          notify(`Export started: ${outName}`);
+          setTimeout(closeResolutionDialog, 650);
         });
       });
 
-      // Rename Modal logic
-      function closeRenameModal() {
-        pendingRenameId = null;
-        renameModal.classList.add('hidden');
-        renameModal.classList.remove('flex');
+      // Rename modal handlers
+      function closeRenameDialog() {
+        activeRenameId = null;
+        renameItemModal.classList.add('hidden');
+        renameItemModal.classList.remove('flex');
       }
 
-      cancelRenameBtn.addEventListener('click', closeRenameModal);
-      renameModal.addEventListener('click', (e) => {
-        if (e.target === renameModal) closeRenameModal();
+      cancelRenameModalBtn.addEventListener('click', closeRenameDialog);
+      renameItemModal.addEventListener('click', (event) => {
+        if (event.target === renameItemModal) closeRenameDialog();
       });
 
-      renameForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const nextTitle = stripMediaExtension(renameInput.value);
-        if (!nextTitle || !pendingRenameId) return;
-
-        const item = archiveItems.find((entry) => entry.id === pendingRenameId);
-        if (item) {
-          item.title = nextTitle;
-          renderArchive();
-          showToast(`Renamed to "${nextTitle}"`);
+      renameItemForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const nextTitle = cleanTitle(renameItemInput.value);
+        if (!nextTitle || !activeRenameId) return;
+        const target = items.find((entry) => entry.id === activeRenameId);
+        if (target) {
+          target.title = nextTitle;
+          renderArchiveGrid();
+          notify(`Renamed to "${nextTitle}"`);
         }
-        closeRenameModal();
+        closeRenameDialog();
       });
 
-      // Admin Login / Logout / File Staging (up to 50MB per file)
-      logoutBtn.addEventListener('click', () => {
-        isAdminLoggedIn = false;
-        adminLoggedInView.classList.add('hidden');
-        adminLoggedOutView.classList.remove('hidden');
-        renderArchive();
-        showToast('Logged out of admin session');
+      // Admin login, logout, and in-session file selection (up to 50MB)
+      adminLogoutBtn.addEventListener('click', () => {
+        isLoggedIn = false;
+        adminActiveState.classList.add('hidden');
+        adminSignedOutState.classList.remove('hidden');
+        renderArchiveGrid();
+        notify('Admin logged out');
       });
 
-      reloginBtn.addEventListener('click', () => {
-        isAdminLoggedIn = true;
-        adminLoggedOutView.classList.add('hidden');
-        adminLoggedInView.classList.remove('hidden');
-        renderArchive();
-        showToast('Admin logged in as devananadhanrs@gmail.com');
+      adminLoginBtn.addEventListener('click', () => {
+        isLoggedIn = true;
+        adminSignedOutState.classList.add('hidden');
+        adminActiveState.classList.remove('hidden');
+        renderArchiveGrid();
+        notify('Admin logged in as devananadhanrs@gmail.com');
       });
 
-      chooseFilesBtn.addEventListener('click', () => {
-        mediaFileInput.click();
+      chooseMediaBtn.addEventListener('click', () => {
+        filePickerInput.click();
       });
 
-      mediaFileInput.addEventListener('change', () => {
-        const files = Array.from(mediaFileInput.files || []);
-        if (!files.length) return;
+      filePickerInput.addEventListener('change', () => {
+        const picked = Array.from(filePickerInput.files || []);
+        if (!picked.length) return;
 
-        uploadQueueList.classList.remove('hidden');
+        stagedFilesList.classList.remove('hidden');
 
-        files.forEach((file, idx) => {
-          const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-          const cleanTitle = stripMediaExtension(file.name);
+        picked.forEach((file, index) => {
+          const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+          const title = cleanTitle(file.name);
           const row = document.createElement('div');
           row.className =
             'flex items-center justify-between gap-3 rounded-2xl bg-black border border-neutral-800 px-3.5 py-2.5 text-xs';
 
-          if (file.size > MAX_FILE_SIZE_BYTES) {
+          if (file.size > MAX_UPLOAD_BYTES) {
             row.innerHTML = `
-              <span class="text-neutral-200 truncate">${escapeHtml(cleanTitle)} (${sizeMB} MB)</span>
-              <span class="text-[#73133d] font-semibold shrink-0">Exceeds 50MB limit</span>
+              <span class="text-neutral-200 truncate">${escapeHtml(title)} (${sizeMb} MB)</span>
+              <span class="text-[#6b1035] font-semibold shrink-0">Over 50MB limit</span>
             `;
-            uploadQueueList.prepend(row);
+            stagedFilesList.prepend(row);
             return;
           }
 
-          const isVideo = file.type.startsWith('video/');
-          const objectUrl = URL.createObjectURL(file);
-          const codeNum = String(archiveItems.length + idx + 1).padStart(2, '0');
+          const mediaType = detectMediaType(file.name, file.type);
+          if (!mediaType) {
+            row.innerHTML = `
+              <span class="text-neutral-200 truncate">${escapeHtml(title)}</span>
+              <span class="text-neutral-400 shrink-0">Unsupported format</span>
+            `;
+            stagedFilesList.prepend(row);
+            return;
+          }
 
-          archiveItems.unshift({
-            id: `upload-${Date.now()}-${idx}`,
-            type: isVideo ? 'video' : 'photo',
-            title: cleanTitle,
-            code: isVideo ? `MBD-V${codeNum}` : `MBD-${codeNum}`,
-            meta: `${sizeMB} MB · Local Upload`,
+          const blobUrl = URL.createObjectURL(file);
+          const seq = String(items.length + index + 1).padStart(2, '0');
+
+          items.unshift({
+            id: `local-${Date.now()}-${index}`,
+            type: mediaType,
+            title,
+            code: mediaType === 'video' ? `MBD-V${seq}` : `MBD-${seq}`,
+            meta: `${sizeMb} MB · Session Upload`,
             saved: false,
-            mediaUrl: objectUrl
+            url: blobUrl
           });
 
           row.innerHTML = `
-            <span class="text-neutral-200 truncate">${escapeHtml(cleanTitle)} (${sizeMB} MB)</span>
-            <span class="text-neutral-400 shrink-0">Staged in ${isVideo ? 'Videos' : 'Photos'}</span>
+            <span class="text-neutral-200 truncate">${escapeHtml(title)} (${sizeMb} MB)</span>
+            <span class="text-neutral-400 shrink-0">Added to ${mediaType === 'video' ? 'Videos' : 'Photos'}</span>
           `;
-          uploadQueueList.prepend(row);
+          stagedFilesList.prepend(row);
         });
 
-        renderArchive();
-        showToast(`Processed ${files.length} file(s)`);
-        mediaFileInput.value = '';
+        renderArchiveGrid();
+        notify(`Added ${picked.length} file(s)`);
+        filePickerInput.value = '';
       });
 
-      // Initial render
-      renderArchive();
+      /**
+       * Fetches photos and videos from Supabase Storage bucket 'motionbydev-gallery'.
+       */
+      async function loadFromSupabaseStorage() {
+        const baseUrl = String(SUPABASE_URL || '').trim().replace(/\/+$/, '');
+        const anonKey = String(SUPABASE_ANON_KEY || '').trim();
+        const bucketName = String(SUPABASE_BUCKET || 'motionbydev-gallery').trim();
+
+        if (!baseUrl || !anonKey || !bucketName) {
+          items = [];
+          renderArchiveGrid();
+          return;
+        }
+
+        try {
+          const endpoint = `${baseUrl}/storage/v1/object/list/${encodeURIComponent(bucketName)}`;
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: anonKey,
+              Authorization: `Bearer ${anonKey}`
+            },
+            body: JSON.stringify({
+              prefix: '',
+              limit: 200,
+              offset: 0,
+              sortBy: { column: 'created_at', order: 'desc' }
+            })
+          });
+
+          if (!response.ok) {
+            items = [];
+            renderArchiveGrid();
+            return;
+          }
+
+          const entries = await response.json();
+          if (!Array.isArray(entries) || entries.length === 0) {
+            items = [];
+            renderArchiveGrid();
+            return;
+          }
+
+          const loadedItems = [];
+          entries.forEach((fileObj, idx) => {
+            const rawPath = fileObj && fileObj.name ? String(fileObj.name) : '';
+            if (!rawPath || rawPath.endsWith('/')) return;
+
+            const mime = fileObj.metadata && fileObj.metadata.mimetype ? fileObj.metadata.mimetype : '';
+            const mediaType = detectMediaType(rawPath, mime);
+            if (!mediaType) return;
+
+            const encodedPath = rawPath
+              .split('/')
+              .map((segment) => encodeURIComponent(segment))
+              .join('/');
+            const publicUrl = `${baseUrl}/storage/v1/object/public/${encodeURIComponent(bucketName)}/${encodedPath}`;
+            const baseFileName = rawPath.split('/').pop() || rawPath;
+            const seq = String(idx + 1).padStart(2, '0');
+            const sizeBytes = fileObj.metadata && fileObj.metadata.size ? Number(fileObj.metadata.size) : 0;
+            const sizeText = sizeBytes > 0 ? `${(sizeBytes / (1024 * 1024)).toFixed(2)} MB` : bucketName;
+
+            loadedItems.push({
+              id: `sb-${fileObj.id || rawPath}-${idx}`,
+              type: mediaType,
+              title: cleanTitle(baseFileName),
+              code: mediaType === 'video' ? `MBD-V${seq}` : `MBD-${seq}`,
+              meta: `${sizeText} · ${bucketName}`,
+              saved: false,
+              url: publicUrl
+            });
+          });
+
+          items = loadedItems;
+          renderArchiveGrid();
+        } catch (err) {
+          items = [];
+          renderArchiveGrid();
+        }
+      }
+
+      /**
+       * Loads archive media from Supabase Storage.
+       */
+      function loadArchiveData() {
+        loadFromSupabaseStorage();
+      }
+
+      // Load archive on initial page load
+      loadArchiveData();
     })();
   </script>
 </body>
