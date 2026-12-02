@@ -1,1247 +1,1557 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Motionbydev. — Visual Archive</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="theme-color" content="#000000" />
+  <title>Motionbydev — Visual Archive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;1,600;1,700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    /* Theme color tokens: pure black base and restrained very dark pink accents */
     :root {
-      --bg-pitch-black: #000000;
-      --pink-deep: #4d0c27;
-      --pink-shadow: #580c2b;
-      --pink-letter: #6b1035;
+      /* Black + Extreme Dark Pink (minimal pink) + White */
+      --black: #000000;
+      --glass-dark: rgba(6, 5, 7, 0.72);
+      --glass-elevated: rgba(11, 8, 10, 0.84);
+      --white: #ffffff;
+      --white-soft: rgba(255, 255, 255, 0.78);
+      --white-line: rgba(255, 255, 255, 0.16);
+      --pink-extreme: #6b0f32;
+      --pink-deep: #831843;
+      --pink-glass-line: rgba(131, 24, 67, 0.45);
+      --font-ui: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-title: 'Cormorant Garamond', Georgia, serif;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      background-color: #000000;
-      color: #f5f5f5;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
     body {
-      position: relative;
-      min-height: 100vh;
       margin: 0;
-      background-color: #000000;
-      color: #f5f5f5;
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-ui);
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
     }
 
-    /* Repeating softly blurred "motionbydev" text layer shifting with scroll */
-    .bg-motionbydev-layer {
-      --scroll-y: 0px;
+    /* Subtle MOTIONBYDEV Background Layer */
+    .bg-watermark {
       position: fixed;
-      inset: -24% -16%;
-      z-index: 1;
+      inset: 0;
       pointer-events: none;
       overflow: hidden;
-      background-color: #000000;
-      transform: translate3d(0, calc(var(--scroll-y, 0px) * -0.14), 0);
-      will-change: transform;
-    }
-
-    .motionbydev-matrix {
+      z-index: 0;
       display: flex;
       flex-direction: column;
-      gap: 2.25rem;
-      padding: 2.5rem 0;
-      transform: rotate(-8deg) scale(1.12);
-      transform-origin: center center;
-    }
-
-    .motionbydev-row {
-      display: flex;
-      align-items: center;
-      gap: 2.6rem;
-      white-space: nowrap;
-    }
-
-    .motionbydev-row--offset {
-      margin-left: -9rem;
-    }
-
-    .blurred-motion-word {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-style: italic;
-      font-weight: 600;
-      font-size: clamp(3.4rem, 10.5vw, 6.8rem);
-      line-height: 0.96;
-      letter-spacing: -0.02em;
-      color: #6b1035;
-      opacity: 0.72;
-      filter: blur(1.65px);
-      -webkit-filter: blur(1.65px);
+      justify-content: space-between;
+      padding: 4vh 0;
       user-select: none;
     }
 
-    .motionbydev-row--offset .blurred-motion-word {
-      color: #580c2b;
-      opacity: 0.68;
-      filter: blur(1.75px);
-      -webkit-filter: blur(1.75px);
+    .bg-watermark span {
+      font-family: var(--font-title);
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(72px, 16vw, 210px);
+      line-height: 0.9;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      color: rgba(131, 24, 67, 0.075);
+      transform: translateX(-4%);
     }
 
-    /* Foreground interactive archive above background layer */
-    .foreground-layer {
+    .bg-watermark span:nth-child(even) {
+      color: rgba(255, 255, 255, 0.025);
+      transform: translateX(8%);
+      text-align: right;
+    }
+
+    header, .hero, .admin-bar, .section, .footer, .top-pill {
       position: relative;
-      z-index: 10;
+      z-index: 2;
     }
 
-    @keyframes cardFadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    button, input { font: inherit; }
+
+    /* Top Scroll Progress Line */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--pink-deep);
+      z-index: 60;
+      transition: width 0.1s linear;
     }
 
-    .archive-card-enter {
-      animation: cardFadeIn 0.28s ease-out both;
+    /* Header & 3-Line Menu */
+    header {
+      padding: 18px 6vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--white-line);
+      position: sticky;
+      top: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 30;
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .brand {
+      font-family: var(--font-title);
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      font-size: 26px;
+      color: var(--white);
+      text-decoration: none;
     }
 
-    ::-webkit-scrollbar-track {
-      background: #000000;
+    .menu-wrap { position: relative; }
+    .hamburger {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px 4px 12px 4px;
+      border: 1px solid var(--white-line);
+      background: var(--glass-dark);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 0.22s ease, transform 0.22s ease;
+    }
+    .hamburger:hover {
+      border-color: var(--pink-deep);
+      transform: translateY(-1px);
+    }
+    .hamburger span {
+      display: block;
+      width: 17px;
+      height: 1.6px;
+      background: var(--white);
+      border-radius: 2px;
+      transition: transform 0.28s ease, opacity 0.2s ease;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.6px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.6px) rotate(-45deg); }
+
+    .drawer-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 52px;
+      width: 248px;
+      background: var(--glass-elevated);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--pink-glass-line);
+      border-radius: 20px 6px 20px 20px;
+      padding: 8px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.92);
+      animation: menuReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+      z-index: 50;
+    }
+    .drawer-menu.open { display: block; }
+
+    .menu-item {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 13px;
+      border-radius: 12px 5px 12px 5px;
+      border: 0;
+      background: transparent;
+      color: var(--white);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.07);
+      transform: translateX(2px);
+    }
+    .menu-item.accent-item:hover {
+      background: rgba(107, 15, 50, 0.32);
+    }
+    .menu-divider {
+      height: 1px;
+      background: var(--white-line);
+      margin: 5px 8px;
+    }
+    .menu-tag {
+      font-size: 11px;
+      color: var(--white-soft);
+      font-weight: 600;
+    }
+    .menu-tag.pink {
+      color: #a41d52;
     }
 
-    ::-webkit-scrollbar-thumb {
-      background: #4d0c27;
-      border-radius: 9999px;
+    /* Hero Section */
+    .hero {
+      padding: 72px 6vw 36px;
+      max-width: 900px;
+      margin: auto;
+      animation: heroIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .eyebrow {
+      color: var(--white-soft);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pink-deep);
+      display: inline-block;
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 7.6vw, 82px);
+      letter-spacing: -0.05em;
+      line-height: 1.03;
+      margin: 20px 0 22px;
+      font-weight: 800;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .hero p {
+      color: var(--white-soft);
+      max-width: 490px;
+      line-height: 1.72;
+      font-size: 15px;
+      margin: 0;
+    }
+
+    .hero-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--glass-dark);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--white-line);
+      font-size: 12px;
+      color: var(--white-soft);
+    }
+    .counter-pill strong { color: var(--white); font-weight: 700; }
+
+    /* Buttons */
+    .btn {
+      background: var(--white);
+      color: var(--black);
+      border: 1px solid var(--white);
+      border-radius: 999px;
+      padding: 11px 20px;
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 13px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      background: #e9e9ec;
+      border-color: #e9e9ec;
+    }
+    .btn.pink-btn {
+      background: var(--pink-extreme);
+      border-color: var(--pink-deep);
+      color: var(--white);
+    }
+    .btn.pink-btn:hover {
+      background: var(--pink-deep);
+    }
+    .btn.alt {
+      background: var(--glass-dark);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--white-line);
+      color: var(--white);
+    }
+    .btn.alt:hover {
+      background: var(--glass-elevated);
+      border-color: var(--white);
+    }
+    .btn.danger {
+      background: rgba(107, 15, 50, 0.28);
+      border: 1px solid var(--pink-deep);
+      color: var(--white);
+    }
+    .btn.danger:hover {
+      background: var(--pink-extreme);
+    }
+
+    /* Admin Panel (Frosted Glass) */
+    .admin-bar {
+      display: none;
+      margin: 0 auto 14px;
+      max-width: 900px;
+      padding: 0 6vw;
+    }
+    .admin-bar.visible { display: block; animation: heroIn 0.4s ease both; }
+    .admin-card {
+      background: var(--glass-elevated);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--pink-glass-line);
+      border-radius: 26px 8px 26px 8px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .admin-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .admin-info { font-size: 13px; color: var(--white-soft); }
+    .admin-info strong { color: var(--white); display: block; font-size: 14px; margin-bottom: 2px; }
+    .upload-status { font-size: 12px; color: #a41d52; margin-top: 6px; font-weight: 600; }
+    .rename-row {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--white-line);
+    }
+    .rename-row.active { display: flex; }
+    .rename-input {
+      flex: 1;
+      min-width: 210px;
+      background: var(--glass-dark);
+      border: 1px solid var(--white-line);
+      color: var(--white);
+      border-radius: 12px 4px 12px 4px;
+      padding: 10px 14px;
+      font-size: 13px;
+      outline: none;
+    }
+    .rename-input:focus { border-color: var(--pink-deep); }
+    .selected-hint { font-size: 12px; color: var(--white-soft); width: 100%; }
+
+    /* Single-Column Editorial Section */
+    .section {
+      padding: 24px 6vw 90px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 16px 0 30px;
+    }
+
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; }
+    .filter {
+      background: var(--glass-dark);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--white-line);
+      color: var(--white-soft);
+      padding: 9px 17px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.22s ease;
+    }
+    .filter:hover {
+      border-color: var(--white);
+      color: var(--white);
+    }
+    .filter.active {
+      background: var(--white);
+      border-color: var(--white);
+      color: var(--black);
+      font-weight: 700;
+    }
+    .filter[data-filter="saved"].active {
+      background: var(--pink-extreme);
+      border-color: var(--pink-deep);
+      color: var(--white);
+    }
+
+    .search {
+      background: var(--glass-dark);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--white-line);
+      color: var(--white);
+      border-radius: 999px;
+      padding: 10px 16px;
+      min-width: 200px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.22s ease;
+    }
+    .search::placeholder { color: var(--white-soft); }
+    .search:focus { border-color: var(--white); }
+
+    /* One-by-One Stack + Glass Frame */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+
+    .frame-card {
+      padding: 1.5px;
+      border-radius: 32px 10px 32px 10px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.88);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(24px);
+      transition:
+        opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+        background 0.25s ease;
+    }
+    .frame-card:nth-child(even) {
+      border-radius: 10px 32px 10px 32px;
+    }
+    .frame-card.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .frame-card:hover {
+      background: rgba(131, 24, 67, 0.45);
+      transform: translateY(-4px);
+    }
+
+    .frame-box {
+      background: var(--glass-dark);
+      border-radius: inherit;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .frame-box img,
+    .frame-box video {
+      width: 100%;
+      max-height: 76vh;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .frame-card:hover .frame-box img,
+    .frame-card:hover .frame-box video {
+      transform: scale(1.02);
+    }
+
+    .frame-index {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: var(--glass-elevated);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--white-line);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 6px 12px;
+      border-radius: 10px 4px 10px 4px;
+    }
+
+    /* Extreme Dark Pink + Different Font for Frame Titles */
+    .frame-footer {
+      position: relative;
+      padding: 16px 22px 18px;
+      background: linear-gradient(180deg, rgba(10, 6, 8, 0.72) 0%, rgba(18, 5, 11, 0.88) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(131, 24, 67, 0.28);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .frame-title {
+      font-family: var(--font-title);
+      font-style: italic;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.05;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #9d174d;
+      text-shadow: 0 1px 14px rgba(107, 15, 50, 0.45);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .frame-fav {
+      font-size: 16px;
+      color: var(--white-soft);
+      flex-shrink: 0;
+    }
+    .frame-fav.is-saved {
+      color: var(--pink-deep);
+    }
+
+    .skeleton-frame {
+      height: 360px;
+      border-radius: 32px 10px 32px 10px;
+      background: linear-gradient(110deg, rgba(8, 6, 7, 0.75) 30%, rgba(26, 8, 16, 0.65) 50%, rgba(8, 6, 7, 0.75) 70%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+      border: 1px solid var(--white-line);
+      backdrop-filter: blur(14px);
+    }
+
+    .empty {
+      padding: 54px 20px;
+      border: 1px dashed var(--white-line);
+      border-radius: 26px 8px 26px 8px;
+      background: var(--glass-dark);
+      backdrop-filter: blur(14px);
+      color: var(--white-soft);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--white-line);
+      color: var(--white-soft);
+      padding: 32px 6vw;
+      text-align: center;
+      font-size: 12px;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(16px);
+    }
+    .footer strong { color: var(--white); }
+
+    /* Back to Top Pill */
+    .top-pill {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--glass-elevated);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--white);
+      border: 1px solid var(--white-line);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.22s ease;
+      z-index: 35;
+    }
+    .top-pill.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .top-pill:hover { border-color: var(--pink-deep); }
+
+    /* Blurred Glass Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      z-index: 65;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.22s ease both;
+    }
+    .modal.open { display: flex; }
+
+    .modalbox {
+      max-width: 94vw;
+      max-height: 92vh;
+      position: relative;
+      animation: zoomIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+      text-align: center;
+    }
+    .modalbox img,
+    .modalbox video {
+      max-width: 94vw;
+      max-height: 68vh;
+      object-fit: contain;
+      border-radius: 28px 8px 28px 8px;
+      border: 1px solid var(--pink-glass-line);
+    }
+    .preview-title {
+      margin-top: 12px;
+      font-family: var(--font-title);
+      font-style: italic;
+      font-size: clamp(28px, 5vw, 40px);
+      line-height: 1.05;
+      color: #9d174d;
+      font-weight: 700;
+    }
+    .modalcontrols {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .small { font-size: 12px; padding: 9px 15px; }
+
+    .close {
+      position: absolute;
+      right: -2px;
+      top: -44px;
+      border: 1px solid var(--white-line);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      background: var(--glass-elevated);
+      color: var(--white);
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .close:hover { border-color: var(--pink-deep); }
+
+    /* Resolution Selector Modal */
+    .quality-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .quality-modal.open { display: flex; }
+
+    .quality-card {
+      width: min(340px, 92vw);
+      background: var(--glass-elevated);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--pink-glass-line);
+      border-radius: 28px 8px 28px 8px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+    .quality-card h4 {
+      margin: 0 0 4px;
+      font-family: var(--font-title);
+      font-style: italic;
+      font-size: 26px;
+      color: #9d174d;
+    }
+    .quality-card p { margin: 0 0 14px; font-size: 12px; color: var(--white-soft); }
+    .quality-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .quality-opt {
+      width: 100%;
+      background: var(--glass-dark);
+      border: 1px solid var(--white-line);
+      color: var(--white);
+      padding: 11px 14px;
+      border-radius: 12px 5px 12px 5px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .quality-opt:hover {
+      border-color: var(--pink-deep);
+      transform: translateY(-1px);
+    }
+    .quality-opt span { font-size: 11px; color: var(--white-soft); }
+
+    /* Login & Info Glass Cards */
+    .login-card {
+      background: var(--glass-elevated);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--pink-glass-line);
+      border-radius: 28px 8px 28px 8px;
+      padding: 26px 22px;
+      width: min(380px, 92vw);
+      position: relative;
+      text-align: left;
+    }
+    .login-card h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-title);
+      font-style: italic;
+      font-size: 28px;
+      color: #9d174d;
+    }
+    .login-card p { margin: 0 0 16px; color: var(--white-soft); font-size: 13px; line-height: 1.6; }
+    .field {
+      width: 100%;
+      background: var(--glass-dark);
+      border: 1px solid var(--white-line);
+      color: var(--white);
+      border-radius: 12px 5px 12px 5px;
+      padding: 11px 13px;
+      margin-bottom: 11px;
+      font-size: 14px;
+      outline: none;
+    }
+    .field::placeholder { color: var(--white-soft); }
+    .field:focus { border-color: var(--pink-deep); }
+    .login-msg { font-size: 12px; color: #a41d52; margin-top: 8px; min-height: 16px; font-weight: 600; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--glass-elevated);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--pink-glass-line);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      z-index: 95;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes heroIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes menuReveal {
+      from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @media (max-width: 700px) {
+      .hero { padding-top: 48px; }
+      .hero h1 { font-size: 38px; }
+      .stack { gap: 24px; }
+      .frame-card { border-radius: 24px 8px 24px 8px; }
+      .frame-card:nth-child(even) { border-radius: 8px 24px 8px 24px; }
+      .frame-box img, .frame-box video { max-height: 62vh; }
     }
   </style>
 </head>
-<body class="bg-black text-neutral-100 antialiased selection:bg-[#4d0c27] selection:text-white">
-  <!-- Softly Blurred Repeating "motionbydev" Background Layer -->
-  <div id="motionbydevBgLayer" class="bg-motionbydev-layer" aria-hidden="true">
-    <div class="motionbydev-matrix">
-      <div class="motionbydev-row">
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-      </div>
-      <div class="motionbydev-row motionbydev-row--offset">
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-      </div>
-      <div class="motionbydev-row">
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-      </div>
-      <div class="motionbydev-row motionbydev-row--offset">
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-      </div>
-      <div class="motionbydev-row">
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-      </div>
-      <div class="motionbydev-row motionbydev-row--offset">
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-      </div>
-      <div class="motionbydev-row">
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-      </div>
-      <div class="motionbydev-row motionbydev-row--offset">
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-      </div>
-      <div class="motionbydev-row">
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-        <span class="blurred-motion-word">motionbydev</span>
-      </div>
-    </div>
+<body>
+
+  <div class="bg-watermark" aria-hidden="true">
+    <span>MOTIONBYDEV</span>
+    <span>MOTIONBYDEV</span>
+    <span>MOTIONBYDEV</span>
+    <span>MOTIONBYDEV</span>
   </div>
 
-  <!-- Slide-out Drawer Backdrop -->
-  <div
-    id="drawerBackdrop"
-    class="fixed inset-0 z-40 bg-black/80 hidden opacity-0 transition-opacity duration-200"
-    aria-hidden="true"
-  ></div>
+  <div class="scroll-progress" id="scrollProgress"></div>
 
-  <!-- Slide-out Navigation Drawer -->
-  <aside
-    id="navDrawer"
-    class="fixed top-0 right-0 z-50 h-full w-80 max-w-[86vw] bg-black border-l border-[#4d0c27] translate-x-full transition-transform duration-200 ease-out flex flex-col justify-between p-6"
-    aria-label="Site navigation menu"
-  >
-    <div class="space-y-6">
-      <div class="flex items-center justify-between pb-4 border-b border-neutral-900">
-        <span
-          class="text-xl italic font-semibold tracking-tight text-white"
-          style="font-family: 'Playfair Display', Georgia, serif;"
-        >
-          Motionbydev.
-        </span>
-        <button
-          id="closeDrawerBtn"
-          type="button"
-          aria-label="Close navigation menu"
-          class="h-10 w-10 rounded-xl bg-black border border-neutral-800 hover:border-[#6b1035] text-neutral-300 hover:text-white flex items-center justify-center transition cursor-pointer"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <nav class="flex flex-col gap-1.5">
-        <a
-          href="#top"
-          class="drawer-nav-link px-4 py-3 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
-        >
-          Home
-        </a>
-
-        <div class="pt-2 pb-1 px-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
-          Archive
-        </div>
-        <a
-          href="#archive-section"
-          data-tab-target="photos"
-          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
-        >
-          Photos
-        </a>
-        <a
-          href="#archive-section"
-          data-tab-target="videos"
-          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
-        >
-          Videos
-        </a>
-        <a
-          href="#archive-section"
-          data-tab-target="saved"
-          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
-        >
-          Saved
-        </a>
-
-        <div class="pt-3 pb-1 px-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
-          Admin &amp; Contact
-        </div>
-        <a
-          href="#admin-section"
-          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
-        >
-          Admin Console
-        </a>
-        <a
-          href="mailto:devananadhanrs@gmail.com"
-          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-xs font-medium text-neutral-300 hover:text-white border border-transparent hover:border-[#4d0c27] break-all transition"
-        >
-          devananadhanrs@gmail.com
-        </a>
-
-        <div class="pt-3 pb-1 px-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
-          Social
-        </div>
-        <a
-          href="https://instagram.com/motionby.dev"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="drawer-nav-link px-4 py-2.5 rounded-2xl text-sm font-medium text-neutral-200 hover:text-white border border-transparent hover:border-[#4d0c27] transition"
-        >
-          Instagram (@motionby.dev)
-        </a>
-      </nav>
-    </div>
-
-    <div class="pt-4 border-t border-neutral-900 text-xs text-neutral-400 space-y-1">
-      <p class="uppercase tracking-[0.18em] text-[10px] text-[#6b1035] font-semibold">Motionbydev.</p>
-      <p class="text-neutral-300">Instagram: @motionby.dev</p>
-    </div>
-  </aside>
-
-  <!-- Foreground Content -->
-  <div id="top" class="foreground-layer flex flex-col min-h-screen pb-28">
-    <!-- Top Header Bar -->
-    <header class="sticky top-0 z-30 bg-black border-b border-neutral-900">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <a
-          href="#top"
-          class="text-2xl sm:text-[26px] italic font-semibold tracking-tight text-white hover:text-neutral-200 transition"
-          style="font-family: 'Playfair Display', Georgia, serif;"
-        >
-          Motionbydev.
-        </a>
-
-        <button
-          id="hamburgerMenuBtn"
-          type="button"
-          aria-label="Open menu"
-          aria-expanded="false"
-          class="h-11 w-11 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] flex flex-col items-center justify-center gap-1.5 transition cursor-pointer"
-        >
-          <span class="w-5 h-0.5 bg-neutral-200 rounded-full"></span>
-          <span class="w-5 h-0.5 bg-neutral-200 rounded-full"></span>
-          <span class="w-5 h-0.5 bg-neutral-200 rounded-full"></span>
-        </button>
-      </div>
-    </header>
-
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-10">
-      <!-- Hero Section -->
-      <section class="space-y-5">
-        <div class="inline-flex items-center gap-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-neutral-300">
-          <span class="h-2 w-2 rounded-full bg-[#6b1035]"></span>
-          <span>MOTIONBYDEV VISUAL ARCHIVE</span>
-        </div>
-
-        <h1 class="text-4xl sm:text-6xl md:text-7xl font-black uppercase tracking-[-0.035em] leading-[0.98] text-white max-w-4xl">
-          EVERY PICTURE TELLS A STORY
-        </h1>
-
-        <p class="text-sm sm:text-base md:text-lg text-neutral-300 max-w-xl leading-relaxed">
-          A curated dark-room archive of frames, motion, and moments captured through my lens.
-        </p>
-
-        <div class="pt-1 flex flex-wrap items-center gap-3">
-          <a
-            href="#archive-section"
-            class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-black text-sm font-semibold hover:bg-neutral-200 transition"
-          >
-            <span>Explore archive</span>
-            <span aria-hidden="true">&darr;</span>
-          </a>
-
-          <div
-            id="archiveCounterBadge"
-            class="inline-flex items-center gap-2 px-4 py-3.5 rounded-full bg-black border border-neutral-800 text-xs sm:text-sm text-neutral-200"
-          >
-            <span id="livePhotoCount" class="font-semibold text-white">0 Photos</span>
-            <span class="text-neutral-500">&middot;</span>
-            <span id="liveVideoCount" class="font-semibold text-white">0 Videos</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Admin Card -->
-      <section id="admin-section" aria-label="Admin console">
-        <div class="rounded-[1.75rem] bg-black border border-[#4d0c27] p-5 sm:p-7 space-y-5 transition">
-          <div id="adminActiveState" class="space-y-5">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-[#6b1035]"></span>
-                <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">
-                  Admin Logged In
-                </h2>
-              </div>
-              <p class="text-xs sm:text-sm font-medium text-neutral-200 break-all">
-                (devananadhanrs@gmail.com)
-              </p>
-              <p class="text-xs sm:text-sm text-neutral-400 pt-0.5 leading-relaxed">
-                Upload new photos or videos directly to your archive (up to 50MB per file).
-              </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3">
-              <button
-                id="chooseMediaBtn"
-                type="button"
-                class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white text-black text-xs sm:text-sm font-semibold hover:bg-neutral-200 transition cursor-pointer"
-              >
-                <span class="text-base leading-none">+</span>
-                <span>Choose Photos &amp; Videos</span>
-              </button>
-
-              <button
-                id="adminLogoutBtn"
-                type="button"
-                class="inline-flex items-center justify-center px-5 py-3 rounded-full bg-black hover:bg-neutral-950 text-neutral-200 text-xs sm:text-sm font-medium border border-neutral-800 hover:border-[#6b1035] transition cursor-pointer"
-              >
-                Logout
-              </button>
-            </div>
-
-            <input
-              id="filePickerInput"
-              type="file"
-              accept="image/*,video/*,.jpeg,.jpg,.png,.webp,.mov,.mp4,.webm"
-              multiple
-              class="hidden"
-            />
-
-            <div id="stagedFilesList" class="hidden pt-3 space-y-2 border-t border-neutral-900"></div>
-          </div>
-
-          <div id="adminSignedOutState" class="hidden space-y-4">
-            <div class="space-y-1">
-              <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">
-                Admin Logged Out
-              </h2>
-              <p class="text-xs sm:text-sm text-neutral-400">
-                Log in as <span class="text-neutral-200">devananadhanrs@gmail.com</span> to stage files or manage items.
-              </p>
-            </div>
-            <button
-              id="adminLoginBtn"
-              type="button"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-black text-xs sm:text-sm font-semibold hover:bg-neutral-200 transition cursor-pointer"
-            >
-              Admin Login
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Archive Section -->
-      <section id="archive-section" class="space-y-6 pt-2">
-        <div class="space-y-4">
-          <div class="inline-flex items-center gap-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-neutral-300">
-            <span class="h-2 w-2 rounded-full bg-[#6b1035]"></span>
-            <span>THE ARCHIVE</span>
-          </div>
-
-          <!-- Photos, Videos, Saved Tabs -->
-          <div class="flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Archive media filters">
-            <button
-              id="filterTabPhotos"
-              type="button"
-              role="tab"
-              aria-selected="true"
-              data-filter="photos"
-              class="archive-filter-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-black transition cursor-pointer"
-            >
-              Photos
-            </button>
-
-            <button
-              id="filterTabVideos"
-              type="button"
-              role="tab"
-              aria-selected="false"
-              data-filter="videos"
-              class="archive-filter-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-black text-neutral-300 border border-neutral-800 hover:border-[#6b1035] hover:text-white transition cursor-pointer"
-            >
-              Videos
-            </button>
-
-            <button
-              id="filterTabSaved"
-              type="button"
-              role="tab"
-              aria-selected="false"
-              data-filter="saved"
-              class="archive-filter-tab inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-black text-neutral-300 border border-neutral-800 hover:border-[#6b1035] hover:text-white transition cursor-pointer"
-            >
-              <span class="text-[#6b1035]" aria-hidden="true">&hearts;</span>
-              <span>Saved</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Media Grid -->
-        <div id="archiveMediaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-
-        <!-- Empty State -->
-        <div
-          id="archiveEmptyBox"
-          class="hidden rounded-[1.75rem] bg-black border border-neutral-900 p-10 text-center space-y-2"
-        >
-          <p class="text-sm font-semibold text-white">No frames in this view yet</p>
-          <p class="text-xs text-neutral-400">
-            Switch archive tabs or save items with the heart button to view them here.
-          </p>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Floating Bottom Navigation Pill Bar -->
-  <nav
-    aria-label="Floating bottom navigation bar"
-    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[92vw] max-w-md rounded-full bg-black border border-[#4d0c27] px-2.5 py-2 flex items-center justify-between gap-2"
-  >
-    <button
-      id="bottomNavBackBtn"
-      type="button"
-      aria-label="Scroll to top or go back"
-      class="h-10 w-10 rounded-full bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-neutral-200 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
-    >
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-      </svg>
-    </button>
-
-    <div class="flex-1 min-w-0 h-10 px-3.5 rounded-full bg-black border border-neutral-800 flex items-center justify-between gap-2">
-      <a
-        href="#top"
-        class="text-xs font-medium text-neutral-200 hover:text-white truncate transition"
-      >
-        motionbydev.github.io
-      </a>
-      <button
-        id="bottomNavReloadBtn"
-        type="button"
-        aria-label="Reload archive"
-        class="text-neutral-300 hover:text-white transition cursor-pointer shrink-0"
-      >
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-        </svg>
+  <header>
+    <a class="brand" href="#">Motionbydev.</a>
+    <div class="menu-wrap">
+      <button class="hamburger" id="menuBtn" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
       </button>
+      <div class="drawer-menu" id="drawerMenu">
+        <button class="menu-item" id="menuPhotosBtn">
+          <span>Photos</span>
+          <span class="menu-tag">IMG</span>
+        </button>
+        <button class="menu-item" id="menuVideosBtn">
+          <span>Videos</span>
+          <span class="menu-tag">▶</span>
+        </button>
+        <button class="menu-item accent-item" id="menuEditingBtn">
+          <span>Editing Available</span>
+          <span class="menu-tag pink">●</span>
+        </button>
+        <div class="menu-divider"></div>
+        <a class="menu-item" href="https://www.instagram.com/motionby.dev?evlk=a3AzMHpzcHZlNThq&utm_source=qr" target="_blank" rel="noopener" onclick="closeMenu()">
+          <span>Instagram</span>
+          <span class="menu-tag">@motionby.dev ↗</span>
+        </a>
+        <a class="menu-item" href="mailto:devananadhanrs@gmail.com?subject=Motionbydev%20Inquiry" onclick="closeMenu()">
+          <span>Contact Us</span>
+          <span class="menu-tag">Email ↗</span>
+        </a>
+        <div class="menu-divider"></div>
+        <button class="menu-item" id="menuAdminBtn">
+          <span id="menuAdminText">Admin Access</span>
+          <span class="menu-tag" id="menuAdminBadge">●</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <button
-      id="bottomNavDrawerBtn"
-      type="button"
-      aria-label="Open menu"
-      class="h-10 w-10 rounded-full bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-neutral-200 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
-    >
-      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-        <circle cx="5" cy="12" r="2" />
-        <circle cx="12" cy="12" r="2" />
-        <circle cx="19" cy="12" r="2" />
-      </svg>
-    </button>
-  </nav>
+  <section class="hero">
+    <div class="eyebrow">Motionbydev visual archive</div>
+    <h1>EVERY PICTURE TELLS A STORY</h1>
+    <p>A curated dark-room archive of frames, motion, and moments captured through my lens.</p>
+    <div class="hero-bar">
+      <button class="btn" onclick="document.getElementById('gallery').scrollIntoView({behavior:'smooth'})">Explore archive ↓</button>
+      <div class="counter-pill" id="statsPill">Loading archive…</div>
+    </div>
+  </section>
 
-  <!-- Resolution Export Modal -->
-  <div
-    id="resolutionModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="resolutionModalHeading"
-  >
-    <div class="w-full max-w-md rounded-[1.75rem] bg-black border border-[#4d0c27] p-6 space-y-5">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.2em] text-[#6b1035] font-semibold">
-            Export Resolution
-          </p>
-          <h3 id="resolutionModalHeading" class="text-lg font-bold text-white mt-1">
-            Select Resolution
-          </h3>
-          <p id="resolutionTargetLabel" class="text-xs text-neutral-400 mt-0.5"></p>
+  <!-- Admin Panel -->
+  <div class="admin-bar" id="adminBar">
+    <div class="admin-card">
+      <div class="admin-top">
+        <div class="admin-info">
+          <strong id="adminEmailLabel">Admin Mode Active</strong>
+          Upload new photos or videos directly to your archive (up to 50MB per file).
+          <div class="upload-status" id="uploadStatus"></div>
         </div>
-        <button
-          id="closeResolutionModalBtn"
-          type="button"
-          aria-label="Close resolution modal"
-          class="h-9 w-9 rounded-xl bg-black border border-neutral-800 hover:border-[#6b1035] text-neutral-300 hover:text-white flex items-center justify-center transition cursor-pointer"
-        >
-          &times;
-        </button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn" onclick="document.getElementById('upload').click()">＋ Choose Photos & Videos</button>
+          <button class="btn alt" id="logoutBtn">Logout</button>
+        </div>
+        <input id="upload" type="file" accept="image/*,video/*" multiple hidden />
       </div>
 
-      <div class="grid grid-cols-2 gap-2.5">
-        <button
-          type="button"
-          data-resolution="4K"
-          class="resolution-choice p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-left transition cursor-pointer"
-        >
-          <div class="text-sm font-bold text-white">4K</div>
-          <div class="text-[11px] text-neutral-400">3840 &times; 2160 &middot; Master</div>
-        </button>
-
-        <button
-          type="button"
-          data-resolution="2K"
-          class="resolution-choice p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-left transition cursor-pointer"
-        >
-          <div class="text-sm font-bold text-white">2K</div>
-          <div class="text-[11px] text-neutral-400">2560 &times; 1440 &middot; High</div>
-        </button>
-
-        <button
-          type="button"
-          data-resolution="1080p"
-          class="resolution-choice p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-left transition cursor-pointer"
-        >
-          <div class="text-sm font-bold text-white">1080p</div>
-          <div class="text-[11px] text-neutral-400">1920 &times; 1080 &middot; Full HD</div>
-        </button>
-
-        <button
-          type="button"
-          data-resolution="720p"
-          class="resolution-choice p-3.5 rounded-2xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-left transition cursor-pointer"
-        >
-          <div class="text-sm font-bold text-white">720p</div>
-          <div class="text-[11px] text-neutral-400">1280 &times; 720 &middot; Standard</div>
-        </button>
+      <div class="rename-row" id="renameRow">
+        <div class="selected-hint" id="selectedHint"></div>
+        <input class="rename-input" id="customNameInput" type="text" placeholder="Optional: Type new name (e.g. Life Long Love)" />
+        <button class="btn" id="confirmUploadBtn">Upload Now</button>
+        <button class="btn alt" id="cancelUploadBtn">Cancel</button>
       </div>
-
-      <p id="resolutionFeedbackText" class="text-xs text-neutral-300 min-h-[1.25rem]"></p>
     </div>
   </div>
 
-  <!-- Rename Item Modal -->
-  <div
-    id="renameItemModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="renameItemHeading"
-  >
-    <form
-      id="renameItemForm"
-      class="w-full max-w-md rounded-[1.75rem] bg-black border border-[#4d0c27] p-6 space-y-4"
-    >
-      <div>
-        <p class="text-[11px] uppercase tracking-[0.2em] text-[#6b1035] font-semibold">
-          Admin Console
-        </p>
-        <h3 id="renameItemHeading" class="text-lg font-bold text-white mt-1">
-          Rename Item
-        </h3>
+  <!-- One-by-One Gallery Section -->
+  <section class="section" id="gallery">
+    <div class="eyebrow">The archive</div>
+    <div class="toolbar">
+      <div class="filters">
+        <button class="filter active" data-filter="photo">Photos</button>
+        <button class="filter" data-filter="video">Videos</button>
+        <button class="filter" data-filter="saved">♥ Saved</button>
       </div>
+      <input class="search" id="search" placeholder="Search title…" />
+    </div>
+    <div class="stack" id="stack">
+      <div class="skeleton-frame"></div>
+      <div class="skeleton-frame"></div>
+    </div>
+  </section>
 
-      <input
-        id="renameItemInput"
-        type="text"
-        required
-        class="w-full px-4 py-3 rounded-2xl bg-black border border-neutral-800 focus:border-[#6b1035] focus:outline-none text-sm text-white"
-        placeholder="Enter item title"
-      />
+  <footer class="footer">
+    <strong>Motionbydev</strong> · EVERY PICTURE TELLS A STORY
+  </footer>
 
-      <div class="flex justify-end gap-2.5 pt-1">
-        <button
-          id="cancelRenameModalBtn"
-          type="button"
-          class="px-4 py-2.5 rounded-full bg-black border border-neutral-800 text-xs font-medium text-neutral-300 hover:text-white transition cursor-pointer"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          class="px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-neutral-200 transition cursor-pointer"
-        >
-          Save
-        </button>
+  <button class="top-pill" id="topPill" aria-label="Back to top">↑ Top</button>
+
+  <!-- Fullscreen Preview Modal -->
+  <div class="modal" id="modal">
+    <div class="modalbox">
+      <button class="close" id="close">×</button>
+      <div id="preview"></div>
+      <div class="preview-title" id="previewTitle"></div>
+      <div class="modalcontrols">
+        <button class="btn alt small" id="prevBtn">← Prev</button>
+        <button class="btn alt small" id="nextBtn">Next →</button>
+        <button class="btn alt small" id="favBtn">♡ Save</button>
+        <button class="btn alt small" id="shareBtn">Share Link</button>
+        <button class="btn pink-btn small" id="downloadBtn">Download</button>
+        <button class="btn danger small" id="deleteBtn" style="display:none;">Delete</button>
       </div>
-    </form>
+    </div>
   </div>
 
-  <!-- Subtle Notification Banner -->
-  <div
-    id="statusToast"
-    class="fixed top-20 right-4 z-50 hidden max-w-xs rounded-2xl bg-black border border-[#4d0c27] px-4 py-3 text-xs font-medium text-white"
-    role="status"
-  ></div>
+  <!-- Resolution Selector Modal -->
+  <div class="quality-modal" id="qualityModal">
+    <div class="quality-card">
+      <h4>Select Quality</h4>
+      <p>Choose resolution to download</p>
+      <div class="quality-list">
+        <button class="quality-opt" data-res="orig">Original Quality <span>Full Res</span></button>
+        <button class="quality-opt" data-res="3840">4K Ultra HD <span>3840px</span></button>
+        <button class="quality-opt" data-res="2560">2K Quad HD <span>2560px</span></button>
+        <button class="quality-opt" data-res="1920">1080p Full HD <span>1920px</span></button>
+        <button class="quality-opt" data-res="1280">720p HD <span>1280px</span></button>
+      </div>
+      <button class="btn alt small" id="closeQualityBtn" style="width:100%;justify-content:center;margin-top:12px;">Close</button>
+    </div>
+  </div>
+
+  <!-- Editing Available Modal -->
+  <div class="modal" id="editingModal">
+    <div class="login-card">
+      <button class="close" id="closeEditing" style="top:14px;right:14px;">×</button>
+      <h3>Editing Available</h3>
+      <p>Photo retouching, color grading, and short-form video edits are open for projects and collaborations.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn pink-btn" href="mailto:devananadhanrs@gmail.com?subject=Editing%20Inquiry%20-%20Motionbydev" style="flex:1;justify-content:center;">Request Edit</a>
+        <a class="btn alt" href="https://www.instagram.com/motionby.dev?evlk=a3AzMHpzcHZlNThq&utm_source=qr" target="_blank" rel="noopener" style="flex:1;justify-content:center;">DM @motionby.dev</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="modal" id="loginModal">
+    <div class="login-card">
+      <button class="close" id="closeLogin" style="top:14px;right:14px;">×</button>
+      <h3>Admin Access</h3>
+      <p>Sign in to upload, rename, or delete archive media.</p>
+      <input class="field" id="loginEmail" type="email" placeholder="Admin Email" />
+      <input class="field" id="loginPassword" type="password" placeholder="Password" />
+      <button class="btn" id="loginSubmit" style="width:100%;justify-content:center;">Sign In</button>
+      <div class="login-msg" id="loginMsg"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-    // =========================================================================
-    // SUPABASE STORAGE CONFIGURATION
-    // Set SUPABASE_URL and SUPABASE_ANON_KEY to load files automatically from
-    // the public bucket 'motionbydev-gallery' on page load.
-    // =========================================================================
-    const SUPABASE_URL = '';
-    const SUPABASE_ANON_KEY = '';
-    const SUPABASE_BUCKET = 'motionbydev-gallery';
+    const SUPABASE_URL = 'https://vbnkigiipkpncmrwuyvm.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZibmtpZ2lpcGtwbmNtcnd1eXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzgyNDMsImV4cCI6MjExMTU1NDI0M30.YxQcX2mFZG15y1Ywsa2c1AdbNRnrtkQjRcBc4lXEZP8';
+    const BUCKET = 'motionbydev-gallery';
 
-    (function () {
-      const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
-      const IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|gif|heic|heif)$/i;
-      const VIDEO_EXTENSIONS = /\.(mov|mp4|webm|m4v|mkv)$/i;
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      /**
-       * Strips known media extensions and timestamp prefixes for clean display titles.
-       */
-      function cleanTitle(rawName) {
-        return (
-          String(rawName || '')
-            .replace(/\.(jpe?g|png|webp|gif|heic|heif|mov|mp4|webm|m4v|mkv)$/i, '')
-            .replace(/^\d{10,}-/, '')
-            .trim() || 'Untitled Frame'
-        );
+    let files = [];
+    let visibleList = [];
+    let pendingFiles = [];
+    let filter = 'photo';
+    let search = '';
+    let isAdmin = false;
+    let current = null;
+    let touchStartX = 0;
+    let favs = new Set(JSON.parse(localStorage.getItem('mbd_favs') || '[]'));
+
+    const stack = document.getElementById('stack');
+    const input = document.getElementById('upload');
+    const adminBar = document.getElementById('adminBar');
+    const uploadStatus = document.getElementById('uploadStatus');
+    const renameRow = document.getElementById('renameRow');
+    const customNameInput = document.getElementById('customNameInput');
+    const selectedHint = document.getElementById('selectedHint');
+    const menuBtn = document.getElementById('menuBtn');
+    const drawerMenu = document.getElementById('drawerMenu');
+    const qualityModal = document.getElementById('qualityModal');
+    const toastEl = document.getElementById('toast');
+    const scrollProgress = document.getElementById('scrollProgress');
+    const topPill = document.getElementById('topPill');
+
+    window.addEventListener('scroll', () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      scrollProgress.style.width = `${pct}%`;
+      topPill.classList.toggle('visible', window.scrollY > 420);
+    }, { passive: true });
+
+    topPill.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function closeMenu() {
+      menuBtn.classList.remove('open');
+      drawerMenu.classList.remove('open');
+    }
+
+    menuBtn.onclick = (e) => {
+      e.stopPropagation();
+      menuBtn.classList.toggle('open');
+      drawerMenu.classList.toggle('open');
+    };
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.menu-wrap')) closeMenu();
+    });
+
+    document.getElementById('menuEditingBtn').onclick = () => {
+      closeMenu();
+      document.getElementById('editingModal').classList.add('open');
+    };
+    document.getElementById('closeEditing').onclick = () => {
+      document.getElementById('editingModal').classList.remove('open');
+    };
+    document.getElementById('editingModal').onclick = (e) => {
+      if (e.target.id === 'editingModal') e.target.classList.remove('open');
+    };
+
+    function isVideoFile(name) {
+      return /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(name);
+    }
+
+    function cleanDisplayName(name) {
+      return name
+        .replace(/^\d+-/, '')
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[_-]+/g, ' ')
+        .trim();
+    }
+
+    function sanitizeBaseName(text) {
+      return text
+        .trim()
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[^a-zA-Z0-9._-\s]/g, '')
+        .replace(/\s+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^[_.-]+|[_.-]+$/g, '');
+    }
+
+    async function checkAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      setAdminState(session?.user || null);
+      sb.auth.onAuthStateChange((_event, session) => {
+        setAdminState(session?.user || null);
+      });
+    }
+
+    function setAdminState(user) {
+      isAdmin = !!user;
+      const menuAdminText = document.getElementById('menuAdminText');
+      const menuAdminBadge = document.getElementById('menuAdminBadge');
+      if (isAdmin) {
+        adminBar.classList.add('visible');
+        menuAdminText.textContent = 'Admin Panel';
+        menuAdminBadge.textContent = 'Active';
+        menuAdminBadge.classList.add('pink');
+        document.getElementById('adminEmailLabel').textContent = `Admin Logged In (${user.email})`;
+      } else {
+        adminBar.classList.remove('visible');
+        menuAdminText.textContent = 'Admin Access';
+        menuAdminBadge.textContent = '●';
+        menuAdminBadge.classList.remove('pink');
+        resetPendingUpload();
+      }
+      if (current) {
+        document.getElementById('deleteBtn').style.display = isAdmin ? 'inline-flex' : 'none';
+      }
+    }
+
+    function resetPendingUpload() {
+      pendingFiles = [];
+      input.value = '';
+      customNameInput.value = '';
+      selectedHint.textContent = '';
+      renameRow.classList.remove('active');
+    }
+
+    function updateStats() {
+      const photosCount = files.filter(f => f.type === 'photo').length;
+      const videosCount = files.filter(f => f.type === 'video').length;
+      document.getElementById('statsPill').innerHTML =
+        `<span><strong>${photosCount}</strong> Photos</span> · <span><strong>${videosCount}</strong> Videos</span>`;
+    }
+
+    function selectFilter(nextFilter, shouldScroll = false) {
+      filter = nextFilter;
+      document.querySelectorAll('.filter').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      render();
+      if (shouldScroll) {
+        document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    document.getElementById('menuPhotosBtn').onclick = () => {
+      closeMenu();
+      selectFilter('photo', true);
+    };
+
+    document.getElementById('menuVideosBtn').onclick = () => {
+      closeMenu();
+      selectFilter('video', true);
+    };
+
+    document.querySelectorAll('.filter').forEach(b => {
+      b.onclick = () => selectFilter(b.dataset.filter, false);
+    });
+
+    async function loadGallery() {
+      const { data, error } = await sb.storage.from(BUCKET).list('', {
+        limit: 200,
+        sortBy: { column: 'created_at', order: 'desc' }
+      });
+
+      if (error) {
+        stack.innerHTML = `<div class="empty">Could not load archive: ${escapeHtml(error.message)}</div>`;
+        return;
       }
 
-      /**
-       * Classifies a file or storage object into 'photo', 'video', or null.
-       */
-      function detectMediaType(filename, mimeType) {
-        const mime = String(mimeType || '').toLowerCase();
-        const name = String(filename || '').toLowerCase();
-        if (mime.startsWith('video/') || VIDEO_EXTENSIONS.test(name)) {
-          return 'video';
+      files = (data || [])
+        .filter(item => item.name && item.name !== '.emptyFolderPlaceholder')
+        .map(item => {
+          const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(item.name);
+          const extMatch = item.name.match(/(\.[^.]+)$/);
+          const ext = extMatch ? extMatch[1].toLowerCase() : '';
+          const baseTitle = cleanDisplayName(item.name);
+          return {
+            rawName: item.name,
+            name: baseTitle,
+            ext,
+            downloadName: `${baseTitle}${ext}`,
+            url: pub.publicUrl,
+            type: isVideoFile(item.name) ? 'video' : 'photo'
+          };
+        });
+
+      updateStats();
+      render();
+      openFromUrlHash();
+    }
+
+    const scrollObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          scrollObserver.unobserve(entry.target);
         }
-        if (mime.startsWith('image/') || IMAGE_EXTENSIONS.test(name)) {
-          return 'photo';
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+
+    function render() {
+      visibleList = files.filter(f => {
+        const matchesFilter = filter === 'saved' ? favs.has(f.rawName) : f.type === filter;
+        return matchesFilter && f.name.toLowerCase().includes(search);
+      });
+
+      stack.innerHTML = '';
+      if (!visibleList.length) {
+        const msg = filter === 'saved'
+          ? 'No saved frames yet. Tap ♥ on any frame to save it.'
+          : `No ${filter === 'photo' ? 'photos' : 'videos'} found.`;
+        stack.innerHTML = `<div class="empty">${msg}</div>`;
+        return;
+      }
+
+      visibleList.forEach((f, idx) => {
+        const card = document.createElement('article');
+        card.className = 'frame-card';
+
+        const box = document.createElement('div');
+        box.className = 'frame-box';
+
+        const media = f.type === 'video' ? document.createElement('video') : document.createElement('img');
+        media.src = f.url;
+        media.loading = 'lazy';
+        if (f.type === 'video') {
+          media.muted = true;
+          media.playsInline = true;
+          media.loop = true;
+          card.onmouseenter = () => media.play().catch(() => {});
+          card.onmouseleave = () => media.pause();
         }
-        return null;
-      }
+        box.append(media);
 
-      let items = [];
-      let currentTab = 'photos';
-      let isLoggedIn = true;
-      let activeExportItem = null;
-      let activeRenameId = null;
+        const indexBadge = document.createElement('div');
+        indexBadge.className = 'frame-index';
+        const num = String(idx + 1).padStart(2, '0');
+        indexBadge.textContent = `#${num} · ${f.type === 'video' ? '▶ VIDEO' : 'PHOTO'}`;
+        box.append(indexBadge);
 
-      // DOM references
-      const bgLayer = document.getElementById('motionbydevBgLayer');
-      const hamburgerMenuBtn = document.getElementById('hamburgerMenuBtn');
-      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
-      const navDrawer = document.getElementById('navDrawer');
-      const drawerBackdrop = document.getElementById('drawerBackdrop');
-      const drawerNavLinks = document.querySelectorAll('.drawer-nav-link');
+        const savedClass = favs.has(f.rawName) ? 'frame-fav is-saved' : 'frame-fav';
+        const footer = document.createElement('div');
+        footer.className = 'frame-footer';
+        footer.innerHTML = `
+          <span class="frame-title">${escapeHtml(f.name)}</span>
+          <span class="${savedClass}">${favs.has(f.rawName) ? '♥' : '♡'}</span>
+        `;
 
-      const livePhotoCount = document.getElementById('livePhotoCount');
-      const liveVideoCount = document.getElementById('liveVideoCount');
-
-      const adminActiveState = document.getElementById('adminActiveState');
-      const adminSignedOutState = document.getElementById('adminSignedOutState');
-      const chooseMediaBtn = document.getElementById('chooseMediaBtn');
-      const adminLogoutBtn = document.getElementById('adminLogoutBtn');
-      const adminLoginBtn = document.getElementById('adminLoginBtn');
-      const filePickerInput = document.getElementById('filePickerInput');
-      const stagedFilesList = document.getElementById('stagedFilesList');
-
-      const archiveMediaGrid = document.getElementById('archiveMediaGrid');
-      const archiveEmptyBox = document.getElementById('archiveEmptyBox');
-      const archiveFilterTabs = document.querySelectorAll('.archive-filter-tab');
-
-      const bottomNavBackBtn = document.getElementById('bottomNavBackBtn');
-      const bottomNavReloadBtn = document.getElementById('bottomNavReloadBtn');
-      const bottomNavDrawerBtn = document.getElementById('bottomNavDrawerBtn');
-
-      const resolutionModal = document.getElementById('resolutionModal');
-      const closeResolutionModalBtn = document.getElementById('closeResolutionModalBtn');
-      const resolutionTargetLabel = document.getElementById('resolutionTargetLabel');
-      const resolutionFeedbackText = document.getElementById('resolutionFeedbackText');
-      const resolutionChoices = document.querySelectorAll('.resolution-choice');
-
-      const renameItemModal = document.getElementById('renameItemModal');
-      const renameItemForm = document.getElementById('renameItemForm');
-      const renameItemInput = document.getElementById('renameItemInput');
-      const cancelRenameModalBtn = document.getElementById('cancelRenameModalBtn');
-
-      const statusToast = document.getElementById('statusToast');
-      let toastTimeout = null;
-
-      /**
-       * Displays a brief non-intrusive toast message.
-       */
-      function notify(message) {
-        if (!statusToast) return;
-        statusToast.textContent = message;
-        statusToast.classList.remove('hidden');
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => {
-          statusToast.classList.add('hidden');
-        }, 2800);
-      }
-
-      /**
-       * Updates --scroll-y on the blurred background layer during page scroll.
-       */
-      function updateScrollOffset() {
-        if (!bgLayer) return;
-        const y = window.scrollY || window.pageYOffset || 0;
-        bgLayer.style.setProperty('--scroll-y', `${y.toFixed(1)}px`);
-      }
-
-      window.addEventListener('scroll', updateScrollOffset, { passive: true });
-      updateScrollOffset();
-
-      // Slide-out menu drawer handlers
-      function showDrawer() {
-        navDrawer.classList.remove('translate-x-full');
-        drawerBackdrop.classList.remove('hidden');
-        requestAnimationFrame(() => {
-          drawerBackdrop.classList.remove('opacity-0');
-        });
-        hamburgerMenuBtn.setAttribute('aria-expanded', 'true');
-      }
-
-      function hideDrawer() {
-        navDrawer.classList.add('translate-x-full');
-        drawerBackdrop.classList.add('opacity-0');
-        hamburgerMenuBtn.setAttribute('aria-expanded', 'false');
-        setTimeout(() => {
-          drawerBackdrop.classList.add('hidden');
-        }, 200);
-      }
-
-      hamburgerMenuBtn.addEventListener('click', showDrawer);
-      bottomNavDrawerBtn.addEventListener('click', showDrawer);
-      closeDrawerBtn.addEventListener('click', hideDrawer);
-      drawerBackdrop.addEventListener('click', hideDrawer);
-
-      drawerNavLinks.forEach((link) => {
-        link.addEventListener('click', () => {
-          const targetFilter = link.getAttribute('data-tab-target');
-          if (targetFilter) {
-            selectTab(targetFilter);
-          }
-          hideDrawer();
-        });
+        card.append(box, footer);
+        card.onclick = () => openPreview(f);
+        stack.append(card);
+        scrollObserver.observe(card);
       });
+    }
 
-      // Bottom navigation bar actions
-      bottomNavBackBtn.addEventListener('click', () => {
-        if (window.scrollY > 40) {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else if (window.history.length > 1) {
-          window.history.back();
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function openFromUrlHash() {
+      const match = location.hash.match(/^#frame=(.+)$/);
+      if (!match) return;
+      const target = decodeURIComponent(match[1]);
+      const found = files.find(f => f.rawName === target);
+      if (found) {
+        if (found.type === 'video' && filter !== 'video') selectFilter('video');
+        openPreview(found);
+      }
+    }
+
+    function openPreview(f) {
+      current = f;
+      qualityModal.classList.remove('open');
+      history.replaceState(null, '', `#frame=${encodeURIComponent(f.rawName)}`);
+      const p = document.getElementById('preview');
+      p.innerHTML = '';
+      const el = f.type === 'video' ? document.createElement('video') : document.createElement('img');
+      el.src = f.url;
+      if (f.type === 'video') {
+        el.controls = true;
+        el.autoplay = true;
+        el.playsInline = true;
+      }
+      p.append(el);
+
+      document.getElementById('previewTitle').textContent = f.name;
+      document.getElementById('deleteBtn').style.display = isAdmin ? 'inline-flex' : 'none';
+      updateFav();
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closePreview() {
+      qualityModal.classList.remove('open');
+      document.getElementById('preview').innerHTML = '';
+      document.getElementById('modal').classList.remove('open');
+      if (location.hash.startsWith('#frame=')) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    }
+
+    function stepPreview(dir) {
+      if (!current || !visibleList.length) return;
+      const idx = visibleList.findIndex(item => item.rawName === current.rawName);
+      if (idx === -1) return;
+      const nextIdx = (idx + dir + visibleList.length) % visibleList.length;
+      openPreview(visibleList[nextIdx]);
+    }
+
+    document.getElementById('prevBtn').onclick = () => stepPreview(-1);
+    document.getElementById('nextBtn').onclick = () => stepPreview(1);
+
+    document.getElementById('shareBtn').onclick = async () => {
+      if (!current) return;
+      const shareUrl = `${location.origin}${location.pathname}#frame=${encodeURIComponent(current.rawName)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast('Frame link copied');
+      } catch {
+        showToast(shareUrl);
+      }
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('modal').classList.contains('open')) return;
+      if (e.key === 'Escape') {
+        if (qualityModal.classList.contains('open')) qualityModal.classList.remove('open');
+        else closePreview();
+      } else if (e.key === 'ArrowLeft') {
+        stepPreview(-1);
+      } else if (e.key === 'ArrowRight') {
+        stepPreview(1);
+      }
+    });
+
+    const previewBox = document.getElementById('preview');
+    previewBox.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    previewBox.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 45) stepPreview(diff < 0 ? 1 : -1);
+    }, { passive: true });
+
+    function updateFav() {
+      if (!current) return;
+      document.getElementById('favBtn').textContent = favs.has(current.rawName) ? '♥ Saved' : '♡ Save';
+    }
+
+    document.getElementById('favBtn').onclick = () => {
+      if (!current) return;
+      if (favs.has(current.rawName)) {
+        favs.delete(current.rawName);
+        showToast('Removed from Saved');
+      } else {
+        favs.add(current.rawName);
+        showToast('Saved ♥');
+      }
+      localStorage.setItem('mbd_favs', JSON.stringify([...favs]));
+      updateFav();
+      render();
+    };
+
+    document.getElementById('downloadBtn').onclick = () => {
+      if (!current) return;
+      if (current.type === 'video') {
+        downloadOriginal(current);
+        return;
+      }
+      qualityModal.classList.add('open');
+    };
+
+    document.getElementById('closeQualityBtn').onclick = () => qualityModal.classList.remove('open');
+    qualityModal.onclick = (e) => {
+      if (e.target.id === 'qualityModal') qualityModal.classList.remove('open');
+    };
+
+    document.querySelectorAll('.quality-opt').forEach(btn => {
+      btn.onclick = async () => {
+        qualityModal.classList.remove('open');
+        if (!current) return;
+        const res = btn.dataset.res;
+        if (res === 'orig') {
+          await downloadOriginal(current);
+        } else {
+          await downloadResizedImage(current, parseInt(res, 10));
         }
-      });
+      };
+    });
 
-      bottomNavReloadBtn.addEventListener('click', () => {
-        loadArchiveData();
-        notify('Refreshing archive');
-      });
-
-      /**
-       * Refreshes the live photo and video count badge in the hero section.
-       */
-      function updateMediaCounters() {
-        const photoTotal = items.filter((entry) => entry.type === 'photo').length;
-        const videoTotal = items.filter((entry) => entry.type === 'video').length;
-        livePhotoCount.textContent = `${photoTotal} Photos`;
-        liveVideoCount.textContent = `${videoTotal} Videos`;
+    async function downloadOriginal(item) {
+      showToast('Downloading Original…');
+      try {
+        const res = await fetch(item.url);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = item.downloadName || item.name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      } catch {
+        window.open(item.url, '_blank');
       }
+    }
 
-      /**
-       * Switches active tab across 'photos', 'videos', and 'saved'.
-       */
-      function selectTab(tabName) {
-        currentTab = tabName;
-        archiveFilterTabs.forEach((tabBtn) => {
-          const selected = tabBtn.getAttribute('data-filter') === tabName;
-          tabBtn.setAttribute('aria-selected', String(selected));
-          if (selected) {
-            tabBtn.className =
-              'archive-filter-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-black transition cursor-pointer';
-          } else {
-            tabBtn.className =
-              'archive-filter-tab inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-black text-neutral-300 border border-neutral-800 hover:border-[#6b1035] hover:text-white transition cursor-pointer';
-          }
-        });
-        renderArchiveGrid();
+    async function downloadResizedImage(item, maxDim) {
+      const labelMap = { 3840: '4K', 2560: '2K', 1920: '1080p', 1280: '720p' };
+      const tag = labelMap[maxDim] || `${maxDim}px`;
+      showToast(`Preparing ${tag} download…`);
+      try {
+        const res = await fetch(item.url);
+        const blob = await res.blob();
+        const imgUrl = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          const longest = Math.max(img.width, img.height);
+          const scale = longest > maxDim ? maxDim / longest : 1;
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, w, h);
+
+          canvas.toBlob((outBlob) => {
+            if (!outBlob) {
+              downloadOriginal(item);
+              return;
+            }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(outBlob);
+            a.download = `${item.name}-${tag}.jpg`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            URL.revokeObjectURL(imgUrl);
+          }, 'image/jpeg', 0.94);
+        };
+        img.onerror = () => downloadOriginal(item);
+        img.src = imgUrl;
+      } catch {
+        downloadOriginal(item);
       }
+    }
 
-      archiveFilterTabs.forEach((tabBtn) => {
-        tabBtn.addEventListener('click', () => {
-          selectTab(tabBtn.getAttribute('data-filter'));
-        });
-      });
-
-      function escapeHtml(value) {
-        return String(value)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+    document.getElementById('deleteBtn').onclick = async () => {
+      if (!isAdmin || !current) return;
+      if (!confirm(`Delete "${current.name}" permanently?`)) return;
+      const { error } = await sb.storage.from(BUCKET).remove([current.rawName]);
+      if (error) {
+        alert('Delete failed: ' + error.message);
+        return;
       }
+      closePreview();
+      showToast('Deleted from archive');
+      await loadGallery();
+    };
 
-      /**
-       * Renders archive items for the current filter tab or shows the empty state.
-       */
-      function renderArchiveGrid() {
-        updateMediaCounters();
+    input.addEventListener('change', (e) => {
+      if (!isAdmin) return;
+      const selected = [...e.target.files];
+      if (!selected.length) return;
+      pendingFiles = selected;
+      renameRow.classList.add('active');
+      customNameInput.value = '';
+      if (selected.length === 1) {
+        selectedHint.textContent = `Selected: ${selected[0].name} — enter a custom title or leave blank.`;
+        customNameInput.placeholder = `Title for ${selected[0].name}`;
+      } else {
+        selectedHint.textContent = `Selected ${selected.length} files — enter a base title or leave blank.`;
+        customNameInput.placeholder = 'Base title for multiple files (optional)';
+      }
+      customNameInput.focus();
+    });
 
-        const visibleItems = items.filter((entry) => {
-          if (currentTab === 'photos') return entry.type === 'photo';
-          if (currentTab === 'videos') return entry.type === 'video';
-          if (currentTab === 'saved') return Boolean(entry.saved);
-          return true;
+    document.getElementById('cancelUploadBtn').onclick = resetPendingUpload;
+
+    document.getElementById('confirmUploadBtn').onclick = async () => {
+      if (!isAdmin || !pendingFiles.length) return;
+      const customClean = sanitizeBaseName(customNameInput.value);
+
+      for (let i = 0; i < pendingFiles.length; i++) {
+        const file = pendingFiles[i];
+        const extMatch = file.name.match(/(\.[^.]+)$/);
+        const ext = extMatch ? extMatch[1].toLowerCase() : '';
+        const origBase = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '_');
+
+        let finalName;
+        if (customClean) {
+          finalName = pendingFiles.length > 1
+            ? `${customClean}-${i + 1}${ext}`
+            : `${customClean}${ext}`;
+        } else {
+          finalName = `${origBase}${ext}`;
+        }
+
+        uploadStatus.textContent = `Uploading ${i + 1} of ${pendingFiles.length}: ${finalName}…`;
+        const storagePath = `${Date.now()}-${finalName}`;
+
+        const { error } = await sb.storage.from(BUCKET).upload(storagePath, file, {
+          cacheControl: '3600',
+          upsert: false
         });
-
-        if (visibleItems.length === 0) {
-          archiveMediaGrid.innerHTML = '';
-          archiveEmptyBox.classList.remove('hidden');
+        if (error) {
+          uploadStatus.textContent = `Error uploading ${finalName}: ${error.message}`;
           return;
         }
-
-        archiveEmptyBox.classList.add('hidden');
-
-        archiveMediaGrid.innerHTML = visibleItems
-          .map((entry) => {
-            const title = cleanTitle(entry.title);
-            const mediaElement =
-              entry.type === 'video'
-                ? `<video src="${escapeHtml(entry.url)}" controls playsinline preload="metadata" class="w-full h-full object-cover bg-black"></video>`
-                : `<img src="${escapeHtml(entry.url)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" />`;
-
-            const adminActions = isLoggedIn
-              ? `
-                <div class="flex items-center gap-1.5 pt-2 border-t border-neutral-900">
-                  <button
-                    type="button"
-                    data-card-action="rename"
-                    data-item-id="${escapeHtml(entry.id)}"
-                    class="flex-1 py-1.5 px-2.5 rounded-xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
-                  >
-                    Rename
-                  </button>
-                  <button
-                    type="button"
-                    data-card-action="delete"
-                    data-item-id="${escapeHtml(entry.id)}"
-                    class="flex-1 py-1.5 px-2.5 rounded-xl bg-black hover:bg-neutral-950 border border-neutral-800 hover:border-[#6b1035] text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
-                  >
-                    Delete
-                  </button>
-                </div>
-              `
-              : '';
-
-            return `
-              <article class="archive-card-enter group rounded-tr-3xl rounded-bl-3xl rounded-tl-xl rounded-br-xl bg-black border border-neutral-900 hover:border-[#4d0c27] overflow-hidden flex flex-col justify-between transition">
-                <div class="relative aspect-[4/3] bg-black overflow-hidden">
-                  ${mediaElement}
-                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black border border-neutral-800 text-[10px] font-semibold uppercase tracking-wider text-neutral-200">
-                    ${entry.type === 'video' ? 'Video' : 'Photo'} &middot; ${escapeHtml(entry.code)}
-                  </span>
-                  <button
-                    type="button"
-                    data-card-action="save"
-                    data-item-id="${escapeHtml(entry.id)}"
-                    aria-label="${entry.saved ? 'Remove saved' : 'Save item'}"
-                    class="absolute top-3 right-3 h-9 w-9 rounded-full bg-black hover:bg-neutral-950 border ${
-                      entry.saved ? 'border-[#6b1035] text-[#6b1035]' : 'border-neutral-800 text-neutral-300'
-                    } flex items-center justify-center text-sm transition cursor-pointer"
-                  >
-                    ${entry.saved ? '&hearts;' : '&#9825;'}
-                  </button>
-                </div>
-
-                <div class="p-4 space-y-3 bg-black">
-                  <div>
-                    <h3 class="text-sm sm:text-base font-bold text-white truncate">
-                      ${escapeHtml(title)}
-                    </h3>
-                    <p class="text-xs text-neutral-400 mt-0.5">
-                      ${escapeHtml(entry.meta)}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    data-card-action="download"
-                    data-item-id="${escapeHtml(entry.id)}"
-                    class="w-full py-2.5 px-4 rounded-full bg-white hover:bg-neutral-200 text-black text-xs font-semibold transition cursor-pointer"
-                  >
-                    Download
-                  </button>
-
-                  ${adminActions}
-                </div>
-              </article>
-            `;
-          })
-          .join('');
       }
 
-      // Card button delegation for save, download, rename, and delete
-      archiveMediaGrid.addEventListener('click', (event) => {
-        const trigger = event.target.closest('[data-card-action]');
-        if (!trigger) return;
+      resetPendingUpload();
+      uploadStatus.textContent = 'Upload complete!';
+      showToast('Uploaded to archive');
+      setTimeout(() => { uploadStatus.textContent = ''; }, 3000);
+      await loadGallery();
+    };
 
-        const action = trigger.getAttribute('data-card-action');
-        const id = trigger.getAttribute('data-item-id');
-        const target = items.find((entry) => entry.id === id);
-        if (!target) return;
+    document.getElementById('search').oninput = (e) => {
+      search = e.target.value.toLowerCase();
+      render();
+    };
 
-        if (action === 'save') {
-          target.saved = !target.saved;
-          renderArchiveGrid();
-          notify(target.saved ? `Saved "${cleanTitle(target.title)}"` : `Removed "${cleanTitle(target.title)}"`);
-        } else if (action === 'download') {
-          openResolutionDialog(target);
-        } else if (action === 'rename') {
-          if (!isLoggedIn) return;
-          activeRenameId = target.id;
-          renameItemInput.value = cleanTitle(target.title);
-          renameItemModal.classList.remove('hidden');
-          renameItemModal.classList.add('flex');
-          renameItemInput.focus();
-        } else if (action === 'delete') {
-          if (!isLoggedIn) return;
-          if (target.url && target.url.startsWith('blob:')) {
-            URL.revokeObjectURL(target.url);
-          }
-          items = items.filter((entry) => entry.id !== id);
-          renderArchiveGrid();
-          notify(`Deleted "${cleanTitle(target.title)}"`);
-        }
-      });
+    document.getElementById('close').onclick = closePreview;
+    document.getElementById('modal').onclick = (e) => {
+      if (e.target.id === 'modal') closePreview();
+    };
 
-      // Resolution export modal handlers
-      function openResolutionDialog(item) {
-        activeExportItem = item;
-        resolutionTargetLabel.textContent = `${cleanTitle(item.title)} (${item.code})`;
-        resolutionFeedbackText.textContent = '';
-        resolutionModal.classList.remove('hidden');
-        resolutionModal.classList.add('flex');
+    document.getElementById('menuAdminBtn').onclick = () => {
+      closeMenu();
+      if (isAdmin) {
+        adminBar.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        document.getElementById('loginMsg').textContent = '';
+        document.getElementById('loginModal').classList.add('open');
       }
+    };
 
-      function closeResolutionDialog() {
-        activeExportItem = null;
-        resolutionModal.classList.add('hidden');
-        resolutionModal.classList.remove('flex');
+    document.getElementById('closeLogin').onclick = () => document.getElementById('loginModal').classList.remove('open');
+    document.getElementById('loginModal').onclick = (e) => {
+      if (e.target.id === 'loginModal') e.target.classList.remove('open');
+    };
+
+    document.getElementById('loginSubmit').onclick = async () => {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const msg = document.getElementById('loginMsg');
+      msg.textContent = 'Signing in…';
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        msg.textContent = error.message;
+        return;
       }
+      msg.textContent = '';
+      document.getElementById('loginModal').classList.remove('open');
+      showToast('Admin mode active');
+    };
 
-      closeResolutionModalBtn.addEventListener('click', closeResolutionDialog);
-      resolutionModal.addEventListener('click', (event) => {
-        if (event.target === resolutionModal) closeResolutionDialog();
-      });
+    document.getElementById('logoutBtn').onclick = async () => {
+      await sb.auth.signOut();
+      showToast('Signed out');
+    };
 
-      resolutionChoices.forEach((choice) => {
-        choice.addEventListener('click', () => {
-          if (!activeExportItem) return;
-          const res = choice.getAttribute('data-resolution');
-          const baseName = cleanTitle(activeExportItem.title)
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/(^-|-$)/g, '');
-          const ext = activeExportItem.type === 'video' ? 'mp4' : 'jpg';
-          const outName = `${baseName || 'motionbydev'}-${res}.${ext}`;
-
-          if (activeExportItem.url) {
-            const link = document.createElement('a');
-            link.href = activeExportItem.url;
-            link.download = outName;
-            link.rel = 'noopener';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-          }
-
-          resolutionFeedbackText.textContent = `Exporting ${outName} (${res})...`;
-          notify(`Export started: ${outName}`);
-          setTimeout(closeResolutionDialog, 650);
-        });
-      });
-
-      // Rename modal handlers
-      function closeRenameDialog() {
-        activeRenameId = null;
-        renameItemModal.classList.add('hidden');
-        renameItemModal.classList.remove('flex');
-      }
-
-      cancelRenameModalBtn.addEventListener('click', closeRenameDialog);
-      renameItemModal.addEventListener('click', (event) => {
-        if (event.target === renameItemModal) closeRenameDialog();
-      });
-
-      renameItemForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const nextTitle = cleanTitle(renameItemInput.value);
-        if (!nextTitle || !activeRenameId) return;
-        const target = items.find((entry) => entry.id === activeRenameId);
-        if (target) {
-          target.title = nextTitle;
-          renderArchiveGrid();
-          notify(`Renamed to "${nextTitle}"`);
-        }
-        closeRenameDialog();
-      });
-
-      // Admin login, logout, and in-session file selection (up to 50MB)
-      adminLogoutBtn.addEventListener('click', () => {
-        isLoggedIn = false;
-        adminActiveState.classList.add('hidden');
-        adminSignedOutState.classList.remove('hidden');
-        renderArchiveGrid();
-        notify('Admin logged out');
-      });
-
-      adminLoginBtn.addEventListener('click', () => {
-        isLoggedIn = true;
-        adminSignedOutState.classList.add('hidden');
-        adminActiveState.classList.remove('hidden');
-        renderArchiveGrid();
-        notify('Admin logged in as devananadhanrs@gmail.com');
-      });
-
-      chooseMediaBtn.addEventListener('click', () => {
-        filePickerInput.click();
-      });
-
-      filePickerInput.addEventListener('change', () => {
-        const picked = Array.from(filePickerInput.files || []);
-        if (!picked.length) return;
-
-        stagedFilesList.classList.remove('hidden');
-
-        picked.forEach((file, index) => {
-          const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-          const title = cleanTitle(file.name);
-          const row = document.createElement('div');
-          row.className =
-            'flex items-center justify-between gap-3 rounded-2xl bg-black border border-neutral-800 px-3.5 py-2.5 text-xs';
-
-          if (file.size > MAX_UPLOAD_BYTES) {
-            row.innerHTML = `
-              <span class="text-neutral-200 truncate">${escapeHtml(title)} (${sizeMb} MB)</span>
-              <span class="text-[#6b1035] font-semibold shrink-0">Over 50MB limit</span>
-            `;
-            stagedFilesList.prepend(row);
-            return;
-          }
-
-          const mediaType = detectMediaType(file.name, file.type);
-          if (!mediaType) {
-            row.innerHTML = `
-              <span class="text-neutral-200 truncate">${escapeHtml(title)}</span>
-              <span class="text-neutral-400 shrink-0">Unsupported format</span>
-            `;
-            stagedFilesList.prepend(row);
-            return;
-          }
-
-          const blobUrl = URL.createObjectURL(file);
-          const seq = String(items.length + index + 1).padStart(2, '0');
-
-          items.unshift({
-            id: `local-${Date.now()}-${index}`,
-            type: mediaType,
-            title,
-            code: mediaType === 'video' ? `MBD-V${seq}` : `MBD-${seq}`,
-            meta: `${sizeMb} MB · Session Upload`,
-            saved: false,
-            url: blobUrl
-          });
-
-          row.innerHTML = `
-            <span class="text-neutral-200 truncate">${escapeHtml(title)} (${sizeMb} MB)</span>
-            <span class="text-neutral-400 shrink-0">Added to ${mediaType === 'video' ? 'Videos' : 'Photos'}</span>
-          `;
-          stagedFilesList.prepend(row);
-        });
-
-        renderArchiveGrid();
-        notify(`Added ${picked.length} file(s)`);
-        filePickerInput.value = '';
-      });
-
-      /**
-       * Fetches photos and videos from Supabase Storage bucket 'motionbydev-gallery'.
-       */
-      async function loadFromSupabaseStorage() {
-        const baseUrl = String(SUPABASE_URL || '').trim().replace(/\/+$/, '');
-        const anonKey = String(SUPABASE_ANON_KEY || '').trim();
-        const bucketName = String(SUPABASE_BUCKET || 'motionbydev-gallery').trim();
-
-        if (!baseUrl || !anonKey || !bucketName) {
-          items = [];
-          renderArchiveGrid();
-          return;
-        }
-
-        try {
-          const endpoint = `${baseUrl}/storage/v1/object/list/${encodeURIComponent(bucketName)}`;
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              apikey: anonKey,
-              Authorization: `Bearer ${anonKey}`
-            },
-            body: JSON.stringify({
-              prefix: '',
-              limit: 200,
-              offset: 0,
-              sortBy: { column: 'created_at', order: 'desc' }
-            })
-          });
-
-          if (!response.ok) {
-            items = [];
-            renderArchiveGrid();
-            return;
-          }
-
-          const entries = await response.json();
-          if (!Array.isArray(entries) || entries.length === 0) {
-            items = [];
-            renderArchiveGrid();
-            return;
-          }
-
-          const loadedItems = [];
-          entries.forEach((fileObj, idx) => {
-            const rawPath = fileObj && fileObj.name ? String(fileObj.name) : '';
-            if (!rawPath || rawPath.endsWith('/')) return;
-
-            const mime = fileObj.metadata && fileObj.metadata.mimetype ? fileObj.metadata.mimetype : '';
-            const mediaType = detectMediaType(rawPath, mime);
-            if (!mediaType) return;
-
-            const encodedPath = rawPath
-              .split('/')
-              .map((segment) => encodeURIComponent(segment))
-              .join('/');
-            const publicUrl = `${baseUrl}/storage/v1/object/public/${encodeURIComponent(bucketName)}/${encodedPath}`;
-            const baseFileName = rawPath.split('/').pop() || rawPath;
-            const seq = String(idx + 1).padStart(2, '0');
-            const sizeBytes = fileObj.metadata && fileObj.metadata.size ? Number(fileObj.metadata.size) : 0;
-            const sizeText = sizeBytes > 0 ? `${(sizeBytes / (1024 * 1024)).toFixed(2)} MB` : bucketName;
-
-            loadedItems.push({
-              id: `sb-${fileObj.id || rawPath}-${idx}`,
-              type: mediaType,
-              title: cleanTitle(baseFileName),
-              code: mediaType === 'video' ? `MBD-V${seq}` : `MBD-${seq}`,
-              meta: `${sizeText} · ${bucketName}`,
-              saved: false,
-              url: publicUrl
-            });
-          });
-
-          items = loadedItems;
-          renderArchiveGrid();
-        } catch (err) {
-          items = [];
-          renderArchiveGrid();
-        }
-      }
-
-      /**
-       * Loads archive media from Supabase Storage.
-       */
-      function loadArchiveData() {
-        loadFromSupabaseStorage();
-      }
-
-      // Load archive on initial page load
-      loadArchiveData();
-    })();
+    checkAuth();
+    loadGallery();
   </script>
 </body>
 </html>
