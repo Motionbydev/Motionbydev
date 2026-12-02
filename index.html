@@ -5,18 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#000000" />
   <title>Motionbydev — Visual Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      /* 90% Black · 7% White · 3% Dark Pink */
+      /* Black + Extreme Dark Pink (minimal pink) + White */
       --black: #000000;
-      --black-card: #060607;
-      --black-elevated: #0b0b0d;
+      --glass-dark: rgba(6, 5, 7, 0.72);
+      --glass-elevated: rgba(11, 8, 10, 0.84);
       --white: #ffffff;
       --white-soft: rgba(255, 255, 255, 0.78);
       --white-line: rgba(255, 255, 255, 0.16);
-      --pink-dark: #9d174d;
-      --pink-accent: #be185d;
+      --pink-extreme: #6b0f32;
+      --pink-deep: #831843;
+      --pink-glass-line: rgba(131, 24, 67, 0.45);
+      --font-ui: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-title: 'Cormorant Garamond', Georgia, serif;
     }
 
     * { box-sizing: border-box; }
@@ -26,21 +32,59 @@
       margin: 0;
       background: var(--black);
       color: var(--white);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Arial, sans-serif;
+      font-family: var(--font-ui);
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    /* Subtle MOTIONBYDEV Background Layer */
+    .bg-watermark {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4vh 0;
+      user-select: none;
+    }
+
+    .bg-watermark span {
+      font-family: var(--font-title);
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(72px, 16vw, 210px);
+      line-height: 0.9;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      color: rgba(131, 24, 67, 0.075);
+      transform: translateX(-4%);
+    }
+
+    .bg-watermark span:nth-child(even) {
+      color: rgba(255, 255, 255, 0.025);
+      transform: translateX(8%);
+      text-align: right;
+    }
+
+    header, .hero, .admin-bar, .section, .footer, .top-pill {
+      position: relative;
+      z-index: 2;
     }
 
     button, input { font: inherit; }
 
-    /* Subtle Scroll Progress Hairline (3% Dark Pink) */
+    /* Top Scroll Progress Line */
     .scroll-progress {
       position: fixed;
       top: 0;
       left: 0;
       height: 2px;
       width: 0%;
-      background: var(--pink-accent);
+      background: var(--pink-deep);
       z-index: 60;
       transition: width 0.1s linear;
     }
@@ -54,16 +98,18 @@
       border-bottom: 1px solid var(--white-line);
       position: sticky;
       top: 0;
-      background: rgba(0, 0, 0, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       z-index: 30;
     }
 
     .brand {
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      font-size: 20px;
+      font-family: var(--font-title);
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      font-size: 26px;
       color: var(--white);
       text-decoration: none;
     }
@@ -74,7 +120,9 @@
       height: 42px;
       border-radius: 12px 4px 12px 4px;
       border: 1px solid var(--white-line);
-      background: var(--black-card);
+      background: var(--glass-dark);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -84,7 +132,7 @@
       transition: border-color 0.22s ease, transform 0.22s ease;
     }
     .hamburger:hover {
-      border-color: var(--pink-dark);
+      border-color: var(--pink-deep);
       transform: translateY(-1px);
     }
     .hamburger span {
@@ -104,12 +152,14 @@
       position: absolute;
       right: 0;
       top: 52px;
-      width: 244px;
-      background: var(--black-elevated);
-      border: 1px solid var(--white-line);
+      width: 248px;
+      background: var(--glass-elevated);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--pink-glass-line);
       border-radius: 20px 6px 20px 20px;
       padding: 8px;
-      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.95);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.92);
       animation: menuReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
       z-index: 50;
     }
@@ -137,7 +187,7 @@
       transform: translateX(2px);
     }
     .menu-item.accent-item:hover {
-      background: rgba(157, 23, 77, 0.22);
+      background: rgba(107, 15, 50, 0.32);
     }
     .menu-divider {
       height: 1px;
@@ -150,7 +200,7 @@
       font-weight: 600;
     }
     .menu-tag.pink {
-      color: var(--pink-accent);
+      color: #a41d52;
     }
 
     /* Hero Section */
@@ -175,13 +225,13 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--pink-accent);
+      background: var(--pink-deep);
       display: inline-block;
     }
 
     .hero h1 {
       font-size: clamp(38px, 7.6vw, 82px);
-      letter-spacing: -0.055em;
+      letter-spacing: -0.05em;
       line-height: 1.03;
       margin: 20px 0 22px;
       font-weight: 800;
@@ -212,7 +262,9 @@
       gap: 10px;
       padding: 10px 16px;
       border-radius: 999px;
-      background: var(--black-card);
+      background: var(--glass-dark);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--white-line);
       font-size: 12px;
       color: var(--white-soft);
@@ -241,33 +293,34 @@
       border-color: #e9e9ec;
     }
     .btn.pink-btn {
-      background: var(--pink-dark);
-      border-color: var(--pink-dark);
+      background: var(--pink-extreme);
+      border-color: var(--pink-deep);
       color: var(--white);
     }
     .btn.pink-btn:hover {
-      background: var(--pink-accent);
-      border-color: var(--pink-accent);
+      background: var(--pink-deep);
     }
     .btn.alt {
-      background: var(--black-card);
+      background: var(--glass-dark);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--white-line);
       color: var(--white);
     }
     .btn.alt:hover {
-      background: var(--black-elevated);
+      background: var(--glass-elevated);
       border-color: var(--white);
     }
     .btn.danger {
-      background: #19050d;
-      border: 1px solid var(--pink-dark);
+      background: rgba(107, 15, 50, 0.28);
+      border: 1px solid var(--pink-deep);
       color: var(--white);
     }
     .btn.danger:hover {
-      background: var(--pink-dark);
+      background: var(--pink-extreme);
     }
 
-    /* Admin Panel */
+    /* Admin Panel (Frosted Glass) */
     .admin-bar {
       display: none;
       margin: 0 auto 14px;
@@ -276,8 +329,10 @@
     }
     .admin-bar.visible { display: block; animation: heroIn 0.4s ease both; }
     .admin-card {
-      background: var(--black-card);
-      border: 1px solid var(--white-line);
+      background: var(--glass-elevated);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--pink-glass-line);
       border-radius: 26px 8px 26px 8px;
       padding: 18px 20px;
       display: flex;
@@ -293,7 +348,7 @@
     }
     .admin-info { font-size: 13px; color: var(--white-soft); }
     .admin-info strong { color: var(--white); display: block; font-size: 14px; margin-bottom: 2px; }
-    .upload-status { font-size: 12px; color: var(--pink-accent); margin-top: 6px; font-weight: 600; }
+    .upload-status { font-size: 12px; color: #a41d52; margin-top: 6px; font-weight: 600; }
     .rename-row {
       display: none;
       flex-wrap: wrap;
@@ -306,7 +361,7 @@
     .rename-input {
       flex: 1;
       min-width: 210px;
-      background: var(--black);
+      background: var(--glass-dark);
       border: 1px solid var(--white-line);
       color: var(--white);
       border-radius: 12px 4px 12px 4px;
@@ -314,7 +369,7 @@
       font-size: 13px;
       outline: none;
     }
-    .rename-input:focus { border-color: var(--white); }
+    .rename-input:focus { border-color: var(--pink-deep); }
     .selected-hint { font-size: 12px; color: var(--white-soft); width: 100%; }
 
     /* Single-Column Editorial Section */
@@ -335,7 +390,9 @@
 
     .filters { display: flex; gap: 10px; flex-wrap: wrap; }
     .filter {
-      background: var(--black-card);
+      background: var(--glass-dark);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--white-line);
       color: var(--white-soft);
       padding: 9px 17px;
@@ -356,13 +413,15 @@
       font-weight: 700;
     }
     .filter[data-filter="saved"].active {
-      background: var(--pink-dark);
-      border-color: var(--pink-dark);
+      background: var(--pink-extreme);
+      border-color: var(--pink-deep);
       color: var(--white);
     }
 
     .search {
-      background: var(--black-card);
+      background: var(--glass-dark);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--white-line);
       color: var(--white);
       border-radius: 999px;
@@ -375,7 +434,7 @@
     .search::placeholder { color: var(--white-soft); }
     .search:focus { border-color: var(--white); }
 
-    /* One-by-One Stack + Asymmetric Corners */
+    /* One-by-One Stack + Glass Frame */
     .stack {
       display: flex;
       flex-direction: column;
@@ -385,8 +444,10 @@
     .frame-card {
       padding: 1.5px;
       border-radius: 32px 10px 32px 10px;
-      background: var(--white-line);
-      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.9);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.88);
       cursor: pointer;
       opacity: 0;
       transform: translateY(24px);
@@ -403,12 +464,12 @@
       transform: translateY(0);
     }
     .frame-card:hover {
-      background: rgba(255, 255, 255, 0.42);
+      background: rgba(131, 24, 67, 0.45);
       transform: translateY(-4px);
     }
 
     .frame-box {
-      background: var(--black);
+      background: var(--glass-dark);
       border-radius: inherit;
       overflow: hidden;
       position: relative;
@@ -431,8 +492,9 @@
       position: absolute;
       top: 16px;
       left: 16px;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(8px);
+      background: var(--glass-elevated);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--white-line);
       color: var(--white);
       font-size: 11px;
@@ -442,48 +504,59 @@
       border-radius: 10px 4px 10px 4px;
     }
 
+    /* Extreme Dark Pink + Different Font for Frame Titles */
     .frame-footer {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 50px 20px 18px;
-      background: linear-gradient(transparent, rgba(0, 0, 0, 0.92));
+      position: relative;
+      padding: 16px 22px 18px;
+      background: linear-gradient(180deg, rgba(10, 6, 8, 0.72) 0%, rgba(18, 5, 11, 0.88) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(131, 24, 67, 0.28);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
+
     .frame-title {
-      font-size: 15px;
+      font-family: var(--font-title);
+      font-style: italic;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.05;
       font-weight: 700;
-      color: var(--white);
+      letter-spacing: 0.01em;
+      color: #9d174d;
+      text-shadow: 0 1px 14px rgba(107, 15, 50, 0.45);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
     .frame-fav {
-      font-size: 15px;
+      font-size: 16px;
       color: var(--white-soft);
       flex-shrink: 0;
     }
     .frame-fav.is-saved {
-      color: var(--pink-accent);
+      color: var(--pink-deep);
     }
 
     .skeleton-frame {
       height: 360px;
       border-radius: 32px 10px 32px 10px;
-      background: linear-gradient(110deg, #060607 30%, #121215 50%, #060607 70%);
+      background: linear-gradient(110deg, rgba(8, 6, 7, 0.75) 30%, rgba(26, 8, 16, 0.65) 50%, rgba(8, 6, 7, 0.75) 70%);
       background-size: 200% 100%;
       animation: shimmer 1.4s infinite linear;
       border: 1px solid var(--white-line);
+      backdrop-filter: blur(14px);
     }
 
     .empty {
       padding: 54px 20px;
       border: 1px dashed var(--white-line);
       border-radius: 26px 8px 26px 8px;
+      background: var(--glass-dark);
+      backdrop-filter: blur(14px);
       color: var(--white-soft);
       text-align: center;
       line-height: 1.7;
@@ -496,7 +569,8 @@
       padding: 32px 6vw;
       text-align: center;
       font-size: 12px;
-      background: var(--black);
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(16px);
     }
     .footer strong { color: var(--white); }
 
@@ -505,7 +579,9 @@
       position: fixed;
       right: 20px;
       bottom: 20px;
-      background: var(--black-elevated);
+      background: var(--glass-elevated);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       color: var(--white);
       border: 1px solid var(--white-line);
       border-radius: 999px;
@@ -524,15 +600,16 @@
       pointer-events: auto;
       transform: translateY(0);
     }
-    .top-pill:hover { border-color: var(--pink-dark); }
+    .top-pill:hover { border-color: var(--pink-deep); }
 
-    /* Modals */
+    /* Blurred Glass Modals */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.95);
-      backdrop-filter: blur(16px);
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       z-index: 65;
       align-items: center;
       justify-content: center;
@@ -551,22 +628,25 @@
     .modalbox img,
     .modalbox video {
       max-width: 94vw;
-      max-height: 70vh;
+      max-height: 68vh;
       object-fit: contain;
       border-radius: 28px 8px 28px 8px;
-      border: 1px solid var(--white-line);
+      border: 1px solid var(--pink-glass-line);
     }
     .preview-title {
       margin-top: 12px;
-      font-size: 14px;
-      color: var(--white);
+      font-family: var(--font-title);
+      font-style: italic;
+      font-size: clamp(28px, 5vw, 40px);
+      line-height: 1.05;
+      color: #9d174d;
       font-weight: 700;
     }
     .modalcontrols {
       display: flex;
       justify-content: center;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 14px;
       flex-wrap: wrap;
     }
     .small { font-size: 12px; padding: 9px 15px; }
@@ -579,20 +659,21 @@
       border-radius: 50%;
       width: 36px;
       height: 36px;
-      background: var(--black-card);
+      background: var(--glass-elevated);
       color: var(--white);
       cursor: pointer;
       font-size: 18px;
     }
-    .close:hover { border-color: var(--white); }
+    .close:hover { border-color: var(--pink-deep); }
 
     /* Resolution Selector Modal */
     .quality-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.86);
-      backdrop-filter: blur(10px);
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       z-index: 80;
       align-items: center;
       justify-content: center;
@@ -602,19 +683,27 @@
 
     .quality-card {
       width: min(340px, 92vw);
-      background: var(--black-elevated);
-      border: 1px solid var(--white-line);
+      background: var(--glass-elevated);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--pink-glass-line);
       border-radius: 28px 8px 28px 8px;
       padding: 22px 18px;
       text-align: center;
     }
-    .quality-card h4 { margin: 0 0 4px; font-size: 17px; color: var(--white); }
+    .quality-card h4 {
+      margin: 0 0 4px;
+      font-family: var(--font-title);
+      font-style: italic;
+      font-size: 26px;
+      color: #9d174d;
+    }
     .quality-card p { margin: 0 0 14px; font-size: 12px; color: var(--white-soft); }
     .quality-list { display: flex; flex-direction: column; gap: 8px; }
 
     .quality-opt {
       width: 100%;
-      background: var(--black-card);
+      background: var(--glass-dark);
       border: 1px solid var(--white-line);
       color: var(--white);
       padding: 11px 14px;
@@ -628,26 +717,34 @@
       transition: border-color 0.2s ease, transform 0.2s ease;
     }
     .quality-opt:hover {
-      border-color: var(--pink-dark);
+      border-color: var(--pink-deep);
       transform: translateY(-1px);
     }
     .quality-opt span { font-size: 11px; color: var(--white-soft); }
 
-    /* Login & Info Cards */
+    /* Login & Info Glass Cards */
     .login-card {
-      background: var(--black-elevated);
-      border: 1px solid var(--white-line);
+      background: var(--glass-elevated);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--pink-glass-line);
       border-radius: 28px 8px 28px 8px;
       padding: 26px 22px;
       width: min(380px, 92vw);
       position: relative;
       text-align: left;
     }
-    .login-card h3 { margin: 0 0 6px; font-size: 20px; color: var(--white); }
+    .login-card h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-title);
+      font-style: italic;
+      font-size: 28px;
+      color: #9d174d;
+    }
     .login-card p { margin: 0 0 16px; color: var(--white-soft); font-size: 13px; line-height: 1.6; }
     .field {
       width: 100%;
-      background: var(--black);
+      background: var(--glass-dark);
       border: 1px solid var(--white-line);
       color: var(--white);
       border-radius: 12px 5px 12px 5px;
@@ -657,8 +754,8 @@
       outline: none;
     }
     .field::placeholder { color: var(--white-soft); }
-    .field:focus { border-color: var(--white); }
-    .login-msg { font-size: 12px; color: var(--pink-accent); margin-top: 8px; min-height: 16px; font-weight: 600; }
+    .field:focus { border-color: var(--pink-deep); }
+    .login-msg { font-size: 12px; color: #a41d52; margin-top: 8px; min-height: 16px; font-weight: 600; }
 
     /* Toast */
     .toast {
@@ -666,8 +763,10 @@
       bottom: 22px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: var(--black-elevated);
-      border: 1px solid var(--white-line);
+      background: var(--glass-elevated);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--pink-glass-line);
       color: var(--white);
       padding: 10px 18px;
       border-radius: 999px;
@@ -712,6 +811,13 @@
   </style>
 </head>
 <body>
+
+  <div class="bg-watermark" aria-hidden="true">
+    <span>MOTIONBYDEV</span>
+    <span>MOTIONBYDEV</span>
+    <span>MOTIONBYDEV</span>
+    <span>MOTIONBYDEV</span>
+  </div>
 
   <div class="scroll-progress" id="scrollProgress"></div>
 
@@ -770,7 +876,7 @@
       <div class="admin-top">
         <div class="admin-info">
           <strong id="adminEmailLabel">Admin Mode Active</strong>
-          Upload new photos or videos directly to your archive.
+          Upload new photos or videos directly to your archive (up to 50MB per file).
           <div class="upload-status" id="uploadStatus"></div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -782,7 +888,7 @@
 
       <div class="rename-row" id="renameRow">
         <div class="selected-hint" id="selectedHint"></div>
-        <input class="rename-input" id="customNameInput" type="text" placeholder="Optional: Type new name (e.g. street-night)" />
+        <input class="rename-input" id="customNameInput" type="text" placeholder="Optional: Type new name (e.g. Life Long Love)" />
         <button class="btn" id="confirmUploadBtn">Upload Now</button>
         <button class="btn alt" id="cancelUploadBtn">Cancel</button>
       </div>
@@ -954,14 +1060,17 @@
     function cleanDisplayName(name) {
       return name
         .replace(/^\d+-/, '')
-        .replace(/\.[^/.]+$/, '');
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[_-]+/g, ' ')
+        .trim();
     }
 
     function sanitizeBaseName(text) {
       return text
         .trim()
         .replace(/\.[^/.]+$/, '')
-        .replace(/[^a-zA-Z0-9._-]/g, '_')
+        .replace(/[^a-zA-Z0-9._-\s]/g, '')
+        .replace(/\s+/g, '_')
         .replace(/_+/g, '_')
         .replace(/^[_.-]+|[_.-]+$/g, '');
     }
@@ -1125,9 +1234,8 @@
           <span class="frame-title">${escapeHtml(f.name)}</span>
           <span class="${savedClass}">${favs.has(f.rawName) ? '♥' : '♡'}</span>
         `;
-        box.append(footer);
 
-        card.append(box);
+        card.append(box, footer);
         card.onclick = () => openPreview(f);
         stack.append(card);
         scrollObserver.observe(card);
@@ -1241,7 +1349,6 @@
       render();
     };
 
-    // Resolution Selector
     document.getElementById('downloadBtn').onclick = () => {
       if (!current) return;
       if (current.type === 'video') {
@@ -1348,11 +1455,11 @@
       renameRow.classList.add('active');
       customNameInput.value = '';
       if (selected.length === 1) {
-        selectedHint.textContent = `Selected: ${selected[0].name} — enter a custom name or leave blank to keep original name.`;
-        customNameInput.placeholder = `New name for ${selected[0].name}`;
+        selectedHint.textContent = `Selected: ${selected[0].name} — enter a custom title or leave blank.`;
+        customNameInput.placeholder = `Title for ${selected[0].name}`;
       } else {
-        selectedHint.textContent = `Selected ${selected.length} files — enter a base name (e.g. trip) to name them trip-1, trip-2… or leave blank.`;
-        customNameInput.placeholder = 'Base name for multiple files (optional)';
+        selectedHint.textContent = `Selected ${selected.length} files — enter a base title or leave blank.`;
+        customNameInput.placeholder = 'Base title for multiple files (optional)';
       }
       customNameInput.focus();
     });
