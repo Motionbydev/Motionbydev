@@ -8,40 +8,42 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #000000;
-      --surface: #09040b;
-      --surface-2: #140714;
-      --line: #5c1238;
-      --line-bright: #db2777;
-      --white: #ffffff;
-      --pink-soft: #fbcfe8;
-      --pink: #f472b6;
-      --pink-mid: #db2777;
+      /* 80% Black · 16% Dark Pink · 4% White */
+      --black-pure: #000000;
+      --black-surface: #060308;
+      --black-card: #0a050d;
       --pink-deep: #831843;
+      --pink-dark: #be185d;
+      --pink-mid: #db2777;
+      --pink-bright: #f472b6;
       --pink-glow: rgba(219, 39, 119, 0.28);
+      --white: #ffffff;
     }
+
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
       background:
-        radial-gradient(ellipse at 82% -8%, #4a0b2c 0%, transparent 48%),
-        radial-gradient(ellipse at 12% 48%, #290618 0%, transparent 52%),
-        var(--bg);
+        radial-gradient(ellipse at 78% -6%, rgba(190, 24, 93, 0.22) 0%, transparent 46%),
+        radial-gradient(ellipse at 18% 55%, rgba(131, 24, 67, 0.16) 0%, transparent 50%),
+        var(--black-pure);
       color: var(--white);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, Arial, sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
+
     button, input { font: inherit; }
 
-    /* Header & 3-Line Menu */
+    /* Sticky Header & 3-Line Menu */
     header {
       padding: 18px 6vw;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(244, 114, 182, 0.22);
+      border-bottom: 1px solid rgba(219, 39, 119, 0.28);
       position: sticky;
       top: 0;
       background: rgba(0, 0, 0, 0.88);
@@ -49,76 +51,71 @@
       -webkit-backdrop-filter: blur(22px);
       z-index: 30;
     }
+
     .brand {
       font-weight: 800;
       letter-spacing: -0.9px;
       font-size: 21px;
-      display: flex;
-      align-items: center;
-      gap: 2px;
       color: var(--white);
       text-decoration: none;
     }
-    .brand span {
-      background: linear-gradient(135deg, #f472b6, #be185d);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .brand span { color: var(--pink-bright); }
 
     .menu-wrap { position: relative; }
     .hamburger {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px 6px 14px 6px;
-      border: 1px solid var(--line);
-      background: var(--surface);
+      width: 44px;
+      height: 44px;
+      border-radius: 14px 5px 14px 5px;
+      border: 1.5px solid var(--pink-dark);
+      background: var(--black-card);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       gap: 5px;
       cursor: pointer;
-      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, background 0.25s ease;
     }
     .hamburger:hover {
-      border-color: var(--pink);
-      background: var(--surface-2);
-      box-shadow: 0 0 18px var(--pink-glow);
+      background: #180614;
+      box-shadow: 0 0 20px var(--pink-glow);
+      transform: translateY(-1px);
     }
     .hamburger span {
       display: block;
       width: 18px;
-      height: 1.7px;
+      height: 1.8px;
       background: var(--white);
       border-radius: 2px;
-      transition: transform 0.28s ease, opacity 0.22s ease;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
     }
-    .hamburger.open span:nth-child(1) { transform: translateY(6.7px) rotate(45deg); }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.8px) rotate(45deg); }
     .hamburger.open span:nth-child(2) { opacity: 0; }
-    .hamburger.open span:nth-child(3) { transform: translateY(-6.7px) rotate(-45deg); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.8px) rotate(-45deg); }
 
     .drawer-menu {
       display: none;
       position: absolute;
       right: 0;
-      top: 52px;
-      width: 244px;
-      background: #08030a;
-      border: 1px solid var(--line-bright);
-      border-radius: 22px 8px 22px 22px;
+      top: 54px;
+      width: 242px;
+      background: #070309;
+      border: 1.5px solid var(--pink-mid);
+      border-radius: 24px 8px 24px 24px;
       padding: 8px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.95), 0 0 34px rgba(219, 39, 119, 0.22);
-      animation: dropIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.96), 0 0 36px var(--pink-glow);
+      animation: menuReveal 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
       z-index: 50;
     }
     .drawer-menu.open { display: block; }
+
     .menu-item {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 12px 14px;
-      border-radius: 13px;
+      border-radius: 14px 6px 14px 6px;
       border: 0;
       background: transparent;
       color: var(--white);
@@ -127,89 +124,85 @@
       font-weight: 550;
       cursor: pointer;
       text-align: left;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: background 0.22s ease, transform 0.22s ease;
     }
     .menu-item:hover {
-      background: #220919;
-      color: var(--white);
+      background: rgba(190, 24, 93, 0.24);
+      transform: translateX(2px);
     }
     .menu-divider {
       height: 1px;
-      background: #3b0d26;
+      background: rgba(219, 39, 119, 0.28);
       margin: 5px 8px;
     }
-    .menu-badge {
+    .menu-tag {
       font-size: 11px;
-      color: var(--pink);
-      font-weight: 600;
+      color: var(--pink-bright);
+      font-weight: 700;
     }
 
-    /* Hero with 3-line display */
+    /* Hero Section */
     .hero {
-      padding: 72px 6vw 36px;
-      max-width: 1320px;
+      padding: 68px 6vw 32px;
+      max-width: 920px;
       margin: auto;
-      animation: fadeSlide 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: heroIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .eyebrow {
-      color: var(--pink);
+      color: var(--pink-bright);
       font-size: 11px;
-      letter-spacing: 3.2px;
+      letter-spacing: 3.4px;
       text-transform: uppercase;
       font-weight: 700;
     }
     .hero h1 {
-      font-size: clamp(42px, 8.8vw, 96px);
-      letter-spacing: -0.065em;
+      font-size: clamp(44px, 8.6vw, 92px);
+      letter-spacing: -0.06em;
       line-height: 1.02;
       margin: 18px 0 22px;
       font-weight: 800;
     }
     .hero h1 .line-1 { display: block; color: var(--white); }
-    .hero h1 .line-2 {
-      display: block;
-      background: linear-gradient(90deg, #f472b6 0%, #be185d 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero h1 .line-3 {
-      display: block;
-      color: #ffffff;
-    }
+    .hero h1 .line-2 { display: block; color: var(--pink-bright); }
+    .hero h1 .line-3 { display: block; color: var(--white); }
+
     .hero p {
       color: var(--white);
-      max-width: 490px;
+      max-width: 500px;
       line-height: 1.72;
       font-size: 15px;
       margin: 0;
     }
-    .hero-bottom {
+
+    .hero-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 14px;
       margin-top: 28px;
     }
-    .stats-pill {
+
+    .counter-pill {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding: 10px 16px;
       border-radius: 999px;
-      background: #0b040d;
-      border: 1px solid var(--line);
+      background: var(--black-card);
+      border: 1px solid var(--pink-dark);
       font-size: 12px;
       color: var(--white);
     }
-    .stats-pill strong { color: var(--pink); font-weight: 700; }
+    .counter-pill strong { color: var(--pink-bright); font-weight: 700; }
 
+    /* Buttons */
     .btn {
-      background: linear-gradient(135deg, #f472b6, #be185d);
+      background: linear-gradient(135deg, var(--pink-mid), var(--pink-deep));
       color: var(--white);
-      border: 0;
+      border: 1px solid var(--pink-bright);
       border-radius: 999px;
-      padding: 12px 21px;
+      padding: 12px 22px;
       cursor: pointer;
       font-weight: 650;
       font-size: 13.5px;
@@ -217,53 +210,49 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      box-shadow: 0 8px 24px rgba(219, 39, 119, 0.32);
-      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+      box-shadow: 0 10px 26px var(--pink-glow);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, filter 0.25s ease;
     }
     .btn:hover {
       transform: translateY(-2px);
       filter: brightness(1.08);
-      box-shadow: 0 14px 30px rgba(219, 39, 119, 0.45);
+      box-shadow: 0 16px 34px rgba(219, 39, 119, 0.42);
     }
     .btn.alt {
-      background: #120610;
-      border: 1px solid var(--line);
+      background: var(--black-card);
+      border: 1px solid var(--pink-dark);
       color: var(--white);
       box-shadow: none;
     }
     .btn.alt:hover {
-      border-color: var(--pink);
-      background: #21091b;
+      background: rgba(190, 24, 93, 0.22);
+      border-color: var(--pink-bright);
     }
     .btn.danger {
-      background: #2b0612;
-      border: 1px solid #db2777;
+      background: #240410;
+      border: 1px solid var(--pink-mid);
       color: var(--white);
       box-shadow: none;
     }
-    .btn.danger:hover {
-      background: #be185d;
-      color: var(--white);
-    }
+    .btn.danger:hover { background: var(--pink-dark); }
 
-    /* Admin Upload Bar */
+    /* Admin Panel (Hidden unless signed in as Admin) */
     .admin-bar {
       display: none;
-      margin: 0 auto 12px;
-      max-width: 1320px;
+      margin: 0 auto 14px;
+      max-width: 920px;
       padding: 0 6vw;
-      animation: fadeSlide 0.45s ease both;
     }
-    .admin-bar.visible { display: block; }
+    .admin-bar.visible { display: block; animation: heroIn 0.45s ease both; }
     .admin-card {
-      background: linear-gradient(145deg, #160714, #070309);
-      border: 1px solid var(--line-bright);
-      border-radius: 26px 10px 26px 10px;
+      background: var(--black-card);
+      border: 1.5px solid var(--pink-mid);
+      border-radius: 28px 10px 28px 10px;
       padding: 18px 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.9);
     }
     .admin-top {
       display: flex;
@@ -273,192 +262,216 @@
       gap: 14px;
     }
     .admin-info { font-size: 13px; color: var(--white); }
-    .admin-info strong { color: var(--pink); display: block; font-size: 14px; margin-bottom: 2px; }
-    .upload-status { font-size: 12px; color: var(--pink); margin-top: 6px; font-weight: 600; }
+    .admin-info strong { color: var(--pink-bright); display: block; font-size: 14px; margin-bottom: 2px; }
+    .upload-status { font-size: 12px; color: var(--pink-bright); margin-top: 6px; font-weight: 600; }
     .rename-row {
       display: none;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       padding-top: 12px;
-      border-top: 1px solid var(--line);
+      border-top: 1px solid var(--pink-deep);
     }
     .rename-row.active { display: flex; }
     .rename-input {
       flex: 1;
       min-width: 210px;
-      background: #040206;
-      border: 1px solid var(--line);
+      background: var(--black-pure);
+      border: 1px solid var(--pink-dark);
       color: var(--white);
-      border-radius: 14px;
+      border-radius: 14px 5px 14px 5px;
       padding: 10px 14px;
       font-size: 13px;
       outline: none;
     }
-    .rename-input::placeholder { color: #f9a8d4; }
-    .rename-input:focus { border-color: var(--pink); }
+    .rename-input:focus { border-color: var(--pink-bright); }
     .selected-hint { font-size: 12px; color: var(--white); width: 100%; }
 
-    /* Gallery Section */
+    /* Single-Column Editorial Section */
     .section {
-      padding: 20px 6vw 88px;
-      max-width: 1320px;
+      padding: 24px 6vw 90px;
+      max-width: 920px;
       margin: auto;
     }
+
     .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
-      margin: 16px 0 26px;
+      margin: 16px 0 30px;
     }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; }
     .filter {
-      background: #0a040c;
-      border: 1px solid var(--line);
+      background: var(--black-card);
+      border: 1px solid var(--pink-dark);
       color: var(--white);
-      padding: 8px 16px;
+      padding: 9px 18px;
       border-radius: 999px;
       cursor: pointer;
       font-size: 13px;
-      transition: all 0.22s ease;
+      font-weight: 550;
+      transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .filter:hover { border-color: var(--pink); background: #1a0716; }
+    .filter:hover {
+      border-color: var(--pink-bright);
+      background: rgba(190, 24, 93, 0.2);
+    }
     .filter.active {
-      background: linear-gradient(135deg, #f472b6, #be185d);
+      background: linear-gradient(135deg, var(--pink-mid), var(--pink-deep));
+      border-color: var(--pink-bright);
       color: var(--white);
-      border-color: transparent;
       font-weight: 700;
-      box-shadow: 0 6px 18px rgba(190, 24, 93, 0.36);
+      box-shadow: 0 8px 22px var(--pink-glow);
     }
+
     .search {
-      background: #0a040c;
-      border: 1px solid var(--line);
+      background: var(--black-card);
+      border: 1px solid var(--pink-dark);
       color: var(--white);
       border-radius: 999px;
       padding: 10px 16px;
-      min-width: 215px;
+      min-width: 210px;
       font-size: 13px;
       outline: none;
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .search::placeholder { color: #f9a8d4; }
+    .search::placeholder { color: var(--pink-bright); }
     .search:focus {
-      border-color: var(--pink);
-      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.2);
+      border-color: var(--pink-bright);
+      box-shadow: 0 0 0 3px var(--pink-glow);
     }
 
-    /* Variety Editorial Corners + Black & Dark Pink Cards */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+    /* One-by-One Stack + Asymmetric Corners */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
     }
-    .tile {
-      position: relative;
-      min-height: 230px;
+
+    .frame-card {
+      padding: 2px;
+      border-radius: 34px 10px 34px 10px;
+      background: linear-gradient(135deg, var(--pink-bright) 0%, var(--pink-deep) 45%, var(--pink-dark) 100%);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.92), 0 0 30px rgba(190, 24, 93, 0.16);
       cursor: pointer;
-      border-radius: 30px 10px 30px 10px;
-      padding: 1.5px;
-      background: linear-gradient(145deg, #db2777 0%, #170612 50%, #831843 100%);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9);
-      animation: rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.35s ease, box-shadow 0.4s ease;
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+      transition:
+        opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.4s ease;
     }
-    .tile:nth-child(even) {
-      border-radius: 10px 30px 10px 30px;
+    .frame-card:nth-child(even) {
+      border-radius: 10px 34px 10px 34px;
     }
-    .tile:hover {
-      transform: translateY(-6px);
-      background: linear-gradient(145deg, #f472b6 0%, #3b0924 50%, #be185d 100%);
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.94), 0 0 28px rgba(219, 39, 119, 0.28);
+    .frame-card.in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
-    .tile-inner {
-      width: 100%;
-      height: 100%;
-      background: #050207;
+    .frame-card:hover {
+      transform: translateY(-5px) scale(1.005);
+      box-shadow: 0 30px 66px rgba(0, 0, 0, 0.96), 0 0 38px var(--pink-glow);
+    }
+
+    .frame-box {
+      background: var(--black-pure);
       border-radius: inherit;
       overflow: hidden;
       position: relative;
     }
-    .tile img, .tile video {
+
+    .frame-box img,
+    .frame-box video {
       width: 100%;
-      height: 100%;
-      min-height: 230px;
-      max-height: 450px;
+      max-height: 76vh;
       object-fit: cover;
       display: block;
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .tile:hover img, .tile:hover video { transform: scale(1.05); }
-    .badge-type {
+    .frame-card:hover .frame-box img,
+    .frame-card:hover .frame-box video {
+      transform: scale(1.025);
+    }
+
+    .frame-index {
       position: absolute;
-      top: 13px;
-      left: 13px;
-      background: rgba(14, 3, 11, 0.85);
+      top: 16px;
+      left: 16px;
+      background: rgba(0, 0, 0, 0.84);
       backdrop-filter: blur(10px);
-      border: 1px solid var(--pink);
+      border: 1px solid var(--pink-mid);
       color: var(--white);
-      font-size: 10px;
+      font-size: 11px;
+      font-weight: 700;
       letter-spacing: 1px;
-      text-transform: uppercase;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 12px 4px 12px 4px;
     }
-    .tile .meta {
+    .frame-index span { color: var(--pink-bright); }
+
+    .frame-footer {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      padding: 48px 16px 14px;
-      background: linear-gradient(transparent, rgba(0, 0, 0, 0.96));
-      font-size: 12.5px;
+      padding: 54px 20px 18px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.94));
       display: flex;
       justify-content: space-between;
-      align-items: end;
-      gap: 8px;
+      align-items: center;
+      gap: 12px;
     }
-    .tile .meta span:first-child {
+    .frame-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--white);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: var(--white);
-      font-weight: 600;
     }
-    .tile .meta span:last-child { color: var(--pink); font-size: 14px; }
+    .frame-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--pink-bright);
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
 
-    /* Skeleton Loader */
-    .skeleton {
-      min-height: 240px;
-      border-radius: 30px 10px 30px 10px;
-      background: linear-gradient(110deg, #09040b 30%, #2b091d 50%, #09040b 70%);
+    .skeleton-frame {
+      height: 360px;
+      border-radius: 34px 10px 34px 10px;
+      background: linear-gradient(110deg, #070309 30%, #240718 50%, #070309 70%);
       background-size: 200% 100%;
       animation: shimmer 1.4s infinite linear;
-      border: 1px solid var(--line);
+      border: 1px solid var(--pink-dark);
     }
+
     .empty {
-      padding: 58px 20px;
-      border: 1px dashed var(--line);
-      border-radius: 26px;
+      padding: 56px 20px;
+      border: 1.5px dashed var(--pink-dark);
+      border-radius: 28px 10px 28px 10px;
       color: var(--white);
       text-align: center;
-      grid-column: 1 / -1;
       line-height: 1.7;
     }
 
     /* Footer */
     .footer {
-      border-top: 1px solid var(--line);
+      border-top: 1px solid var(--pink-dark);
       color: var(--white);
       padding: 32px 6vw;
       text-align: center;
       font-size: 12px;
-      background: #000000;
+      background: var(--black-pure);
     }
+    .footer span { color: var(--pink-bright); }
 
-    /* Preview & Modals */
+    /* Preview & Quality Modals */
     .modal {
       display: none;
       position: fixed;
@@ -472,6 +485,7 @@
       animation: fadeIn 0.24s ease both;
     }
     .modal.open { display: flex; }
+
     .modalbox {
       max-width: 94vw;
       max-height: 92vh;
@@ -479,19 +493,20 @@
       animation: zoomIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
       text-align: center;
     }
-    .modalbox img, .modalbox video {
+    .modalbox img,
+    .modalbox video {
       max-width: 94vw;
       max-height: 70vh;
       object-fit: contain;
-      border-radius: 28px 10px 28px 10px;
+      border-radius: 30px 10px 30px 10px;
       border: 1.5px solid var(--pink-mid);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.95), 0 0 36px rgba(219, 39, 119, 0.26);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.96), 0 0 38px var(--pink-glow);
     }
     .preview-title {
-      margin-top: 11px;
-      font-size: 13.5px;
+      margin-top: 12px;
+      font-size: 14px;
       color: var(--white);
-      font-weight: 600;
+      font-weight: 700;
     }
     .modalcontrols {
       display: flex;
@@ -501,22 +516,23 @@
       flex-wrap: wrap;
     }
     .small { font-size: 12px; padding: 9px 15px; }
+
     .close {
       position: absolute;
       right: -2px;
       top: -44px;
-      border: 1px solid var(--line);
+      border: 1.5px solid var(--pink-mid);
       border-radius: 50%;
       width: 36px;
       height: 36px;
-      background: #140510;
+      background: var(--black-card);
       color: var(--white);
       cursor: pointer;
       font-size: 18px;
     }
-    .close:hover { border-color: var(--pink); }
+    .close:hover { background: var(--pink-dark); }
 
-    /* Centered Quality Selector Modal */
+    /* Centered Resolution Modal */
     .quality-modal {
       display: none;
       position: fixed;
@@ -530,121 +546,85 @@
       animation: fadeIn 0.2s ease both;
     }
     .quality-modal.open { display: flex; }
+
     .quality-card {
       width: min(340px, 92vw);
-      background: linear-gradient(160deg, #190616, #060208);
+      background: linear-gradient(160deg, #160513, #050207);
       border: 1.5px solid var(--pink-mid);
-      border-radius: 28px 10px 28px 10px;
+      border-radius: 30px 10px 30px 10px;
       padding: 22px 18px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.96), 0 0 34px rgba(219, 39, 119, 0.28);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.96), 0 0 36px var(--pink-glow);
       animation: zoomIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
       text-align: center;
     }
-    .quality-card h4 {
-      margin: 0 0 4px;
-      font-size: 17px;
-      color: var(--white);
-    }
-    .quality-card p {
-      margin: 0 0 14px;
-      font-size: 12px;
-      color: var(--white);
-    }
-    .quality-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .quality-card h4 { margin: 0 0 4px; font-size: 17px; color: var(--white); }
+    .quality-card p { margin: 0 0 14px; font-size: 12px; color: var(--white); }
+    .quality-list { display: flex; flex-direction: column; gap: 8px; }
+
     .quality-opt {
       width: 100%;
-      background: #0d030c;
-      border: 1px solid var(--line);
+      background: var(--black-card);
+      border: 1px solid var(--pink-dark);
       color: var(--white);
       padding: 12px 15px;
-      border-radius: 14px;
+      border-radius: 14px 6px 14px 6px;
       font-size: 13px;
-      font-weight: 550;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: all 0.2s ease;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
     .quality-opt:hover {
-      background: #27081e;
-      border-color: var(--pink);
+      background: rgba(190, 24, 93, 0.24);
+      border-color: var(--pink-bright);
       transform: translateY(-1px);
     }
-    .quality-opt span {
-      font-size: 11px;
-      color: var(--pink);
-      font-weight: 700;
-    }
+    .quality-opt span { font-size: 11px; color: var(--pink-bright); font-weight: 700; }
 
-    /* Login / Sign-Up Box */
+    /* Admin Login Box */
     .login-card {
-      background: linear-gradient(160deg, #190616, #060208);
+      background: linear-gradient(160deg, #160513, #050207);
       border: 1.5px solid var(--pink-mid);
-      border-radius: 28px 10px 28px 10px;
+      border-radius: 30px 10px 30px 10px;
       padding: 26px 22px;
-      width: min(385px, 92vw);
+      width: min(380px, 92vw);
       position: relative;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.95);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.96);
       text-align: left;
     }
-    .auth-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .auth-tab {
-      flex: 1;
-      padding: 8px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: #09030b;
-      color: var(--white);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .auth-tab.active {
-      background: linear-gradient(135deg, #f472b6, #be185d);
-      color: var(--white);
-      border-color: transparent;
-    }
     .login-card h3 { margin: 0 0 6px; font-size: 20px; color: var(--white); }
-    .login-card p { margin: 0 0 16px; color: var(--white); font-size: 13px; line-height: 1.5; }
+    .login-card p { margin: 0 0 18px; color: var(--white); font-size: 13px; }
     .field {
       width: 100%;
-      background: #040206;
-      border: 1px solid var(--line);
+      background: var(--black-pure);
+      border: 1px solid var(--pink-dark);
       color: var(--white);
-      border-radius: 14px;
+      border-radius: 14px 6px 14px 6px;
       padding: 11px 13px;
       margin-bottom: 11px;
       font-size: 14px;
       outline: none;
     }
-    .field::placeholder { color: #f9a8d4; }
-    .field:focus { border-color: var(--pink); }
-    .login-msg { font-size: 12px; color: var(--pink); margin-top: 8px; min-height: 16px; line-height: 1.45; font-weight: 600; }
+    .field::placeholder { color: var(--pink-bright); }
+    .field:focus { border-color: var(--pink-bright); }
+    .login-msg { font-size: 12px; color: var(--pink-bright); margin-top: 8px; min-height: 16px; font-weight: 600; }
 
-    /* Toast Notification */
+    /* Toast */
     .toast {
       position: fixed;
       bottom: 22px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: #1b0618;
-      border: 1px solid var(--pink);
+      background: #180514;
+      border: 1.5px solid var(--pink-bright);
       color: var(--white);
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 12.5px;
-      font-weight: 600;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.9);
+      font-weight: 650;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.92), 0 0 22px var(--pink-glow);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
@@ -655,17 +635,12 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Animations */
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+    @keyframes heroIn {
+      from { opacity: 0; transform: translateY(18px); }
       to { opacity: 1; transform: none; }
     }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: none; }
-    }
-    @keyframes dropIn {
-      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+    @keyframes menuReveal {
+      from { opacity: 0; transform: translateY(-6px) scale(0.96); }
       to { opacity: 1; transform: none; }
     }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -679,17 +654,12 @@
     }
 
     @media (max-width: 700px) {
-      .grid { grid-template-columns: repeat(2, 1fr); gap: 11px; }
-      .tile { border-radius: 22px 8px 22px 8px; min-height: 170px; }
-      .tile:nth-child(even) { border-radius: 8px 22px 8px 22px; }
-      .tile img, .tile video { min-height: 170px; }
-      .hero { padding-top: 48px; }
+      .hero { padding-top: 46px; }
       .hero h1 { font-size: 46px; }
-      .section { padding-bottom: 54px; }
-    }
-    @media (max-width: 390px) {
-      .grid { grid-template-columns: 1fr; }
-      .tile img, .tile video { max-height: 350px; }
+      .stack { gap: 24px; }
+      .frame-card { border-radius: 26px 8px 26px 8px; }
+      .frame-card:nth-child(even) { border-radius: 8px 26px 8px 26px; }
+      .frame-box img, .frame-box video { max-height: 62vh; }
     }
   </style>
 </head>
@@ -704,26 +674,27 @@
         <span></span>
       </button>
       <div class="drawer-menu" id="drawerMenu">
-        <a class="menu-item" href="#gallery" onclick="closeMenu()">
-          <span>Visual Archive</span>
-          <span class="menu-badge">↓</span>
-        </a>
+        <button class="menu-item" id="menuPhotosBtn">
+          <span>Photos</span>
+          <span class="menu-tag">IMG</span>
+        </button>
+        <button class="menu-item" id="menuVideosBtn">
+          <span>Videos</span>
+          <span class="menu-tag">▶</span>
+        </button>
+        <div class="menu-divider"></div>
         <a class="menu-item" href="https://www.instagram.com/motionby.dev?evlk=a3AzMHpzcHZlNThq&utm_source=qr" target="_blank" rel="noopener" onclick="closeMenu()">
           <span>Instagram</span>
-          <span class="menu-badge">@motionby.dev ↗</span>
+          <span class="menu-tag">@motionby.dev ↗</span>
         </a>
         <a class="menu-item" href="mailto:devananadhanrs@gmail.com?subject=MotionByDev%20Inquiry" onclick="closeMenu()">
           <span>Contact Us</span>
-          <span class="menu-badge">Email ↗</span>
+          <span class="menu-tag">Email ↗</span>
         </a>
         <div class="menu-divider"></div>
-        <button class="menu-item" id="menuAuthBtn">
-          <span id="menuAuthText">Login</span>
-          <span class="menu-badge" id="menuAuthBadge">●</span>
-        </button>
-        <button class="menu-item" id="menuLogoutBtn" style="display:none;">
-          <span>Sign Out</span>
-          <span class="menu-badge">Exit</span>
+        <button class="menu-item" id="menuAdminBtn">
+          <span id="menuAdminText">Admin Access</span>
+          <span class="menu-tag" id="menuAdminBadge">●</span>
         </button>
       </div>
     </div>
@@ -737,13 +708,13 @@
       <span class="line-3">visual story.</span>
     </h1>
     <p>A curated dark-room archive of moments, motion, and places captured through my lens.</p>
-    <div class="hero-bottom">
+    <div class="hero-bar">
       <button class="btn" onclick="document.getElementById('gallery').scrollIntoView({behavior:'smooth'})">Explore archive ↓</button>
-      <div class="stats-pill" id="statsPill">Loading archive stats…</div>
+      <div class="counter-pill" id="statsPill">Loading archive…</div>
     </div>
   </section>
 
-  <!-- Admin Controls: Only shown when logged in as Admin -->
+  <!-- Admin Panel (Visible only to authenticated Admin) -->
   <div class="admin-bar" id="adminBar">
     <div class="admin-card">
       <div class="admin-top">
@@ -759,7 +730,6 @@
         <input id="upload" type="file" accept="image/*,video/*" multiple hidden />
       </div>
 
-      <!-- Rename before upload row -->
       <div class="rename-row" id="renameRow">
         <div class="selected-hint" id="selectedHint"></div>
         <input class="rename-input" id="customNameInput" type="text" placeholder="Optional: Type new image/video name (e.g. sunset-kochi)" />
@@ -769,26 +739,24 @@
     </div>
   </div>
 
+  <!-- One-by-One Gallery Section -->
   <section class="section" id="gallery">
     <div class="eyebrow">The archive</div>
     <div class="toolbar">
       <div class="filters">
-        <button class="filter active" data-filter="all">All</button>
-        <button class="filter" data-filter="photo">Photos</button>
+        <button class="filter active" data-filter="photo">Photos</button>
         <button class="filter" data-filter="video">Videos</button>
-        <button class="filter" data-filter="fav">♥ Favourites</button>
       </div>
-      <input class="search" id="search" placeholder="Search archive…" />
+      <input class="search" id="search" placeholder="Search title…" />
     </div>
-    <div class="grid" id="grid">
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
+    <div class="stack" id="stack">
+      <div class="skeleton-frame"></div>
+      <div class="skeleton-frame"></div>
     </div>
   </section>
 
   <footer class="footer">
-    MotionByDev · Every frame tells a quiet visual story.
+    MotionByDev · <span>Every frame tells a quiet visual story.</span>
   </footer>
 
   <!-- Fullscreen Preview Modal -->
@@ -807,11 +775,11 @@
     </div>
   </div>
 
-  <!-- Centered Download Quality Modal -->
+  <!-- Centered Resolution Selector Modal -->
   <div class="quality-modal" id="qualityModal">
     <div class="quality-card">
       <h4>Select Quality</h4>
-      <p>Choose your preferred resolution to download</p>
+      <p>Choose resolution to download</p>
       <div class="quality-list">
         <button class="quality-opt" data-res="orig">Original Quality <span>Full Res</span></button>
         <button class="quality-opt" data-res="3840">4K Ultra HD <span>3840px</span></button>
@@ -823,19 +791,15 @@
     </div>
   </div>
 
-  <!-- Sign In / Sign Up Modal -->
+  <!-- Admin Login Modal -->
   <div class="modal" id="loginModal">
     <div class="login-card">
       <button class="close" id="closeLogin" style="top:14px;right:14px;">×</button>
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tabSignIn">Login</button>
-        <button class="auth-tab" id="tabSignUp">Create Account</button>
-      </div>
-      <h3 id="authHeading">Login</h3>
-      <p id="authSub">Enter your email and password to continue.</p>
-      <input class="field" id="loginEmail" type="email" placeholder="Your Email" />
-      <input class="field" id="loginPassword" type="password" placeholder="Password (min 6 chars)" />
-      <button class="btn" id="loginSubmit" style="width:100%;justify-content:center;">Continue</button>
+      <h3>Admin Access</h3>
+      <p>Sign in to upload, rename, or delete archive media.</p>
+      <input class="field" id="loginEmail" type="email" placeholder="Admin Email" />
+      <input class="field" id="loginPassword" type="password" placeholder="Password" />
+      <button class="btn" id="loginSubmit" style="width:100%;justify-content:center;">Sign In</button>
       <div class="login-msg" id="loginMsg"></div>
     </div>
   </div>
@@ -846,24 +810,20 @@
     const SUPABASE_URL = 'https://vbnkigiipkpncmrwuyvm.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZibmtpZ2lpcGtwbmNtcnd1eXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzgyNDMsImV4cCI6MjExMTU1NDI0M30.YxQcX2mFZG15y1Ywsa2c1AdbNRnrtkQjRcBc4lXEZP8';
     const BUCKET = 'motionbydev-gallery';
-    const ADMIN_EMAIL = 'devananadhanrs@gmail.com';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let files = [];
     let visibleList = [];
     let pendingFiles = [];
-    let filter = 'all';
+    let filter = 'photo';
     let search = '';
-    let currentUser = null;
     let isAdmin = false;
-    let authMode = 'signin';
-    let pendingQualityAction = false;
     let current = null;
     let touchStartX = 0;
     let favs = new Set(JSON.parse(localStorage.getItem('mbd_favs') || '[]'));
 
-    const grid = document.getElementById('grid');
+    const stack = document.getElementById('stack');
     const input = document.getElementById('upload');
     const adminBar = document.getElementById('adminBar');
     const uploadStatus = document.getElementById('uploadStatus');
@@ -873,7 +833,6 @@
     const menuBtn = document.getElementById('menuBtn');
     const drawerMenu = document.getElementById('drawerMenu');
     const qualityModal = document.getElementById('qualityModal');
-    const loginModal = document.getElementById('loginModal');
     const toastEl = document.getElementById('toast');
 
     let toastTimer;
@@ -881,7 +840,7 @@
       toastEl.textContent = msg;
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
     }
 
     function closeMenu() {
@@ -920,77 +879,31 @@
 
     async function checkAuth() {
       const { data: { session } } = await sb.auth.getSession();
-      setUserState(session?.user || null);
+      setAdminState(session?.user || null);
       sb.auth.onAuthStateChange((_event, session) => {
-        setUserState(session?.user || null);
+        setAdminState(session?.user || null);
       });
     }
 
-    function setUserState(user) {
-      currentUser = user || null;
-      isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-
-      const menuAuthText = document.getElementById('menuAuthText');
-      const menuAuthBadge = document.getElementById('menuAuthBadge');
-      const menuLogoutBtn = document.getElementById('menuLogoutBtn');
-
+    function setAdminState(user) {
+      isAdmin = !!user;
+      const menuAdminText = document.getElementById('menuAdminText');
+      const menuAdminBadge = document.getElementById('menuAdminBadge');
       if (isAdmin) {
         adminBar.classList.add('visible');
-        menuAuthText.textContent = 'Admin Panel';
-        menuAuthBadge.textContent = 'Active';
-        menuLogoutBtn.style.display = 'flex';
+        menuAdminText.textContent = 'Admin Panel';
+        menuAdminBadge.textContent = 'Active';
         document.getElementById('adminEmailLabel').textContent = `Admin Logged In (${user.email})`;
-      } else if (currentUser) {
-        adminBar.classList.remove('visible');
-        menuAuthText.textContent = currentUser.email.split('@')[0];
-        menuAuthBadge.textContent = 'Logged In';
-        menuLogoutBtn.style.display = 'flex';
-        resetPendingUpload();
       } else {
         adminBar.classList.remove('visible');
-        menuAuthText.textContent = 'Login';
-        menuAuthBadge.textContent = '●';
-        menuLogoutBtn.style.display = 'none';
+        menuAdminText.textContent = 'Admin Access';
+        menuAdminBadge.textContent = '●';
         resetPendingUpload();
       }
-
       if (current) {
         document.getElementById('deleteBtn').style.display = isAdmin ? 'inline-flex' : 'none';
       }
     }
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      const tabSignIn = document.getElementById('tabSignIn');
-      const tabSignUp = document.getElementById('tabSignUp');
-      const heading = document.getElementById('authHeading');
-      const sub = document.getElementById('authSub');
-      const submitBtn = document.getElementById('loginSubmit');
-
-      if (mode === 'signin') {
-        tabSignIn.classList.add('active');
-        tabSignUp.classList.remove('active');
-        heading.textContent = 'Login';
-        sub.textContent = 'Enter your email and password to continue.';
-        submitBtn.textContent = 'Login';
-      } else {
-        tabSignUp.classList.add('active');
-        tabSignIn.classList.remove('active');
-        heading.textContent = 'Create Account';
-        sub.textContent = 'Register with your email and password to download archive files.';
-        submitBtn.textContent = 'Create Account';
-      }
-      document.getElementById('loginMsg').textContent = '';
-    }
-
-    function openLoginModal(forDownload = false) {
-      pendingQualityAction = forDownload;
-      setAuthMode('signin');
-      loginModal.classList.add('open');
-    }
-
-    document.getElementById('tabSignIn').onclick = () => setAuthMode('signin');
-    document.getElementById('tabSignUp').onclick = () => setAuthMode('signup');
 
     function resetPendingUpload() {
       pendingFiles = [];
@@ -1004,8 +917,33 @@
       const photosCount = files.filter(f => f.type === 'photo').length;
       const videosCount = files.filter(f => f.type === 'video').length;
       document.getElementById('statsPill').innerHTML =
-        `<span><strong>${files.length}</strong> Frames</span> · <span><strong>${photosCount}</strong> Photos</span> · <span><strong>${videosCount}</strong> Videos</span>`;
+        `<span><strong>${photosCount}</strong> Photos</span> · <span><strong>${videosCount}</strong> Videos</span>`;
     }
+
+    function selectFilter(nextFilter, shouldScroll = false) {
+      filter = nextFilter;
+      document.querySelectorAll('.filter').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      render();
+      if (shouldScroll) {
+        document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    document.getElementById('menuPhotosBtn').onclick = () => {
+      closeMenu();
+      selectFilter('photo', true);
+    };
+
+    document.getElementById('menuVideosBtn').onclick = () => {
+      closeMenu();
+      selectFilter('video', true);
+    };
+
+    document.querySelectorAll('.filter').forEach(b => {
+      b.onclick = () => selectFilter(b.dataset.filter, false);
+    });
 
     async function loadGallery() {
       const { data, error } = await sb.storage.from(BUCKET).list('', {
@@ -1014,7 +952,7 @@
       });
 
       if (error) {
-        grid.innerHTML = `<div class="empty">Could not load archive: ${escapeHtml(error.message)}</div>`;
+        stack.innerHTML = `<div class="empty">Could not load archive: ${escapeHtml(error.message)}</div>`;
         return;
       }
 
@@ -1039,25 +977,33 @@
       render();
     }
 
+    const scrollObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          scrollObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
     function render() {
       visibleList = files.filter(f =>
-        (filter === 'all' || filter === f.type || (filter === 'fav' && favs.has(f.rawName))) &&
+        f.type === filter &&
         f.name.toLowerCase().includes(search)
       );
 
-      grid.innerHTML = '';
+      stack.innerHTML = '';
       if (!visibleList.length) {
-        grid.innerHTML = '<div class="empty">No photos or videos in this view yet.</div>';
+        stack.innerHTML = `<div class="empty">No ${filter === 'photo' ? 'photos' : 'videos'} found in this view.</div>`;
         return;
       }
 
       visibleList.forEach((f, idx) => {
-        const tile = document.createElement('div');
-        tile.className = 'tile';
-        tile.style.animationDelay = `${Math.min(idx * 0.05, 0.4)}s`;
+        const card = document.createElement('article');
+        card.className = 'frame-card';
 
-        const inner = document.createElement('div');
-        inner.className = 'tile-inner';
+        const box = document.createElement('div');
+        box.className = 'frame-box';
 
         const media = f.type === 'video' ? document.createElement('video') : document.createElement('img');
         media.src = f.url;
@@ -1066,26 +1012,29 @@
           media.muted = true;
           media.playsInline = true;
           media.loop = true;
-          tile.onmouseenter = () => media.play().catch(() => {});
-          tile.onmouseleave = () => media.pause();
+          card.onmouseenter = () => media.play().catch(() => {});
+          card.onmouseleave = () => media.pause();
         }
-        inner.append(media);
+        box.append(media);
 
-        if (f.type === 'video') {
-          const badge = document.createElement('div');
-          badge.className = 'badge-type';
-          badge.textContent = '▶ Video';
-          inner.append(badge);
-        }
+        const indexBadge = document.createElement('div');
+        indexBadge.className = 'frame-index';
+        const num = String(idx + 1).padStart(2, '0');
+        indexBadge.innerHTML = `<span>#${num}</span> · ${f.type === 'video' ? '▶ VIDEO' : 'PHOTO'}`;
+        box.append(indexBadge);
 
-        const meta = document.createElement('div');
-        meta.className = 'meta';
-        meta.innerHTML = `<span>${escapeHtml(f.name)}</span><span>${favs.has(f.rawName) ? '♥' : '♡'}</span>`;
-        inner.append(meta);
+        const footer = document.createElement('div');
+        footer.className = 'frame-footer';
+        footer.innerHTML = `
+          <span class="frame-title">${escapeHtml(f.name)}</span>
+          <span class="frame-meta-right">${favs.has(f.rawName) ? '♥' : '♡'}</span>
+        `;
+        box.append(footer);
 
-        tile.append(inner);
-        tile.onclick = () => openPreview(f);
-        grid.append(tile);
+        card.append(box);
+        card.onclick = () => openPreview(f);
+        stack.append(card);
+        scrollObserver.observe(card);
       });
     }
 
@@ -1170,12 +1119,9 @@
       render();
     };
 
+    // Centered Resolution Modal
     document.getElementById('downloadBtn').onclick = () => {
       if (!current) return;
-      if (!currentUser) {
-        openLoginModal(true);
-        return;
-      }
       if (current.type === 'video') {
         downloadOriginal(current);
         return;
@@ -1330,15 +1276,6 @@
       await loadGallery();
     };
 
-    document.querySelectorAll('.filter').forEach(b => {
-      b.onclick = () => {
-        document.querySelectorAll('.filter').forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-        filter = b.dataset.filter;
-        render();
-      };
-    });
-
     document.getElementById('search').oninput = (e) => {
       search = e.target.value.toLowerCase();
       render();
@@ -1349,82 +1286,34 @@
       if (e.target.id === 'modal') closePreview();
     };
 
-    document.getElementById('menuAuthBtn').onclick = () => {
+    document.getElementById('menuAdminBtn').onclick = () => {
       closeMenu();
       if (isAdmin) {
         adminBar.scrollIntoView({ behavior: 'smooth' });
-      } else if (currentUser) {
-        showToast(`Signed in as ${currentUser.email}`);
       } else {
-        openLoginModal(false);
+        document.getElementById('loginMsg').textContent = '';
+        document.getElementById('loginModal').classList.add('open');
       }
     };
 
-    document.getElementById('menuLogoutBtn').onclick = async () => {
-      closeMenu();
-      await sb.auth.signOut();
-      showToast('Signed out');
-    };
-
-    document.getElementById('closeLogin').onclick = () => {
-      pendingQualityAction = false;
-      loginModal.classList.remove('open');
-    };
-    loginModal.onclick = (e) => {
-      if (e.target.id === 'loginModal') {
-        pendingQualityAction = false;
-        loginModal.classList.remove('open');
-      }
+    document.getElementById('closeLogin').onclick = () => document.getElementById('loginModal').classList.remove('open');
+    document.getElementById('loginModal').onclick = (e) => {
+      if (e.target.id === 'loginModal') e.target.classList.remove('open');
     };
 
     document.getElementById('loginSubmit').onclick = async () => {
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
       const msg = document.getElementById('loginMsg');
-
-      if (!email || !password) {
-        msg.textContent = 'Please enter email and password.';
+      msg.textContent = 'Signing in…';
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        msg.textContent = error.message;
         return;
       }
-
-      if (authMode === 'signin') {
-        msg.textContent = 'Logging in…';
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          msg.textContent = error.message;
-          return;
-        }
-        setUserState(data.user);
-        msg.textContent = '';
-        loginModal.classList.remove('open');
-        showToast('Logged in');
-
-        if (pendingQualityAction && current) {
-          pendingQualityAction = false;
-          if (current.type === 'video') downloadOriginal(current);
-          else qualityModal.classList.add('open');
-        }
-      } else {
-        msg.textContent = 'Creating account…';
-        const { data, error } = await sb.auth.signUp({ email, password });
-        if (error) {
-          msg.textContent = error.message;
-          return;
-        }
-        if (data.session) {
-          setUserState(data.user);
-          msg.textContent = '';
-          loginModal.classList.remove('open');
-          showToast('Account created & logged in');
-          if (pendingQualityAction && current) {
-            pendingQualityAction = false;
-            if (current.type === 'video') downloadOriginal(current);
-            else qualityModal.classList.add('open');
-          }
-        } else {
-          msg.textContent = 'Account created! Check your email to confirm, then login.';
-        }
-      }
+      msg.textContent = '';
+      document.getElementById('loginModal').classList.remove('open');
+      showToast('Admin mode active');
     };
 
     document.getElementById('logoutBtn').onclick = async () => {
