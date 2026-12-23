@@ -503,17 +503,86 @@
       position: relative;
     }
 
-    .frame-box img,
-    .frame-box video {
+    .frame-box > img,
+    .frame-box > video {
       width: 100%;
       max-height: 76vh;
       object-fit: cover;
       display: block;
       transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .frame-card:hover .frame-box img,
-    .frame-card:hover .frame-box video {
+    .frame-card:hover .frame-box > img,
+    .frame-card:hover .frame-box > video {
       transform: scale(1.02);
+    }
+
+    /* Album Swipe Track */
+    .album-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .album-track::-webkit-scrollbar { display: none; }
+
+    .album-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: center;
+      position: relative;
+    }
+    .album-slide img {
+      width: 100%;
+      max-height: 76vh;
+      object-fit: cover;
+      display: block;
+    }
+
+    .album-counter {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--glass-black-heavy);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--pink-glass-line);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .album-dots {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      max-width: 80%;
+      overflow: hidden;
+    }
+    .album-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.32);
+      transition: background 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .album-dot.active {
+      background: #be185d;
+      transform: scale(1.25);
     }
 
     .frame-index {
@@ -530,6 +599,7 @@
       letter-spacing: 1px;
       padding: 6px 12px;
       border-radius: 10px 4px 10px 4px;
+      pointer-events: none;
     }
 
     /* Extreme Dark Pink + Different Font for Frame Titles */
@@ -672,6 +742,12 @@
       line-height: 1.05;
       color: #9d174d;
       font-weight: 700;
+    }
+    .preview-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--white-soft);
+      letter-spacing: 0.6px;
     }
     .modalcontrols {
       display: flex;
@@ -840,7 +916,7 @@
       .stack { gap: 24px; }
       .frame-card { border-radius: 24px 8px 24px 8px; }
       .frame-card:nth-child(even) { border-radius: 8px 24px 8px 24px; }
-      .frame-box img, .frame-box video { max-height: 62vh; }
+      .frame-box > img, .frame-box > video, .album-slide img { max-height: 62vh; }
     }
   </style>
 </head>
@@ -910,7 +986,7 @@
       <div class="admin-top">
         <div class="admin-info">
           <strong id="adminEmailLabel">Admin Mode Active</strong>
-          Upload new photos or videos directly to your archive (up to 50MB per file).
+          Upload 1 photo for a single frame, or multiple photos for a swipeable Album (up to 50MB per file).
           <div class="upload-status" id="uploadStatus"></div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -922,7 +998,7 @@
 
       <div class="rename-row" id="renameRow">
         <div class="selected-hint" id="selectedHint"></div>
-        <input class="rename-input" id="customNameInput" type="text" placeholder="Optional: Type new name (e.g. Life Long Love)" />
+        <input class="rename-input" id="customNameInput" type="text" placeholder="Optional: Album / frame title (e.g. Life Long Love)" />
         <button class="btn" id="confirmUploadBtn">Upload Now</button>
         <button class="btn alt" id="cancelUploadBtn">Cancel</button>
       </div>
@@ -958,6 +1034,7 @@
       <button class="close" id="close">×</button>
       <div id="preview"></div>
       <div class="preview-title" id="previewTitle"></div>
+      <div class="preview-sub" id="previewSub"></div>
       <div class="modalcontrols">
         <button class="btn alt small" id="prevBtn">← Prev</button>
         <button class="btn alt small" id="nextBtn">Next →</button>
@@ -1021,12 +1098,13 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let files = [];
-    let visibleList = [];
+    let visibleGroups = [];
     let pendingFiles = [];
     let filter = 'photo';
     let search = '';
     let isAdmin = false;
     let current = null;
+    let currentGroup = null;
     let touchStartX = 0;
     let favs = new Set(JSON.parse(localStorage.getItem('mbd_favs') || '[]'));
 
@@ -1091,12 +1169,35 @@
       return /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(name);
     }
 
-    function cleanDisplayName(name) {
-      return name
+    function parseFileMeta(rawName) {
+      // Album pattern: batch-<batchId>-<index>-<title>.ext
+      const batchMatch = rawName.match(/^batch-(\d+)-(\d+)-(.+)$/);
+      if (batchMatch) {
+        const batchId = batchMatch[1];
+        const batchIndex = parseInt(batchMatch[2], 10);
+        const rest = batchMatch[3];
+        const title = rest
+          .replace(/\.[^/.]+$/, '')
+          .replace(/[_-]+/g, ' ')
+          .trim();
+        return {
+          isBatch: true,
+          batchId,
+          batchIndex,
+          name: title || 'Album'
+        };
+      }
+      const cleanName = rawName
         .replace(/^\d+-/, '')
         .replace(/\.[^/.]+$/, '')
         .replace(/[_-]+/g, ' ')
         .trim();
+      return {
+        isBatch: false,
+        batchId: null,
+        batchIndex: 0,
+        name: cleanName
+      };
     }
 
     function sanitizeBaseName(text) {
@@ -1107,6 +1208,47 @@
         .replace(/\s+/g, '_')
         .replace(/_+/g, '_')
         .replace(/^[_.-]+|[_.-]+$/g, '');
+    }
+
+    function buildGroups(list) {
+      const groups = [];
+      const batchMap = new Map();
+
+      list.forEach(item => {
+        if (item.isBatch && item.type === 'photo') {
+          if (!batchMap.has(item.batchId)) {
+            const grp = {
+              id: `batch-${item.batchId}`,
+              isAlbum: true,
+              type: 'photo',
+              name: item.name,
+              items: []
+            };
+            batchMap.set(item.batchId, grp);
+            groups.push(grp);
+          }
+          batchMap.get(item.batchId).items.push(item);
+        } else {
+          groups.push({
+            id: item.rawName,
+            isAlbum: false,
+            type: item.type,
+            name: item.name,
+            items: [item]
+          });
+        }
+      });
+
+      groups.forEach(g => {
+        if (g.isAlbum) {
+          g.items.sort((a, b) => a.batchIndex - b.batchIndex);
+          if (g.items.length === 1) {
+            g.isAlbum = false;
+          }
+        }
+      });
+
+      return groups;
     }
 
     async function checkAuth() {
@@ -1181,7 +1323,7 @@
 
     async function loadGallery() {
       const { data, error } = await sb.storage.from(BUCKET).list('', {
-        limit: 200,
+        limit: 500,
         sortBy: { column: 'created_at', order: 'desc' }
       });
 
@@ -1196,12 +1338,15 @@
           const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(item.name);
           const extMatch = item.name.match(/(\.[^.]+)$/);
           const ext = extMatch ? extMatch[1].toLowerCase() : '';
-          const baseTitle = cleanDisplayName(item.name);
+          const meta = parseFileMeta(item.name);
           return {
             rawName: item.name,
-            name: baseTitle,
+            name: meta.name,
+            isBatch: meta.isBatch,
+            batchId: meta.batchId,
+            batchIndex: meta.batchIndex,
             ext,
-            downloadName: `${baseTitle}${ext}`,
+            downloadName: `${meta.name}${ext}`,
             url: pub.publicUrl,
             type: isVideoFile(item.name) ? 'video' : 'photo'
           };
@@ -1222,13 +1367,17 @@
     }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
 
     function render() {
-      visibleList = files.filter(f => {
+      const filteredFiles = files.filter(f => {
         const matchesFilter = filter === 'saved' ? favs.has(f.rawName) : f.type === filter;
         return matchesFilter && f.name.toLowerCase().includes(search);
       });
 
+      visibleGroups = filter === 'saved'
+        ? filteredFiles.map(item => ({ id: item.rawName, isAlbum: false, type: item.type, name: item.name, items: [item] }))
+        : buildGroups(filteredFiles);
+
       stack.innerHTML = '';
-      if (!visibleList.length) {
+      if (!visibleGroups.length) {
         const msg = filter === 'saved'
           ? 'No saved frames yet. Tap ♥ on any frame to save it.'
           : `No ${filter === 'photo' ? 'photos' : 'videos'} found.`;
@@ -1236,41 +1385,92 @@
         return;
       }
 
-      visibleList.forEach((f, idx) => {
+      visibleGroups.forEach((group, idx) => {
         const card = document.createElement('article');
         card.className = 'frame-card';
 
         const box = document.createElement('div');
         box.className = 'frame-box';
-
-        const media = f.type === 'video' ? document.createElement('video') : document.createElement('img');
-        media.src = f.url;
-        media.loading = 'lazy';
-        if (f.type === 'video') {
-          media.muted = true;
-          media.playsInline = true;
-          media.loop = true;
-          card.onmouseenter = () => media.play().catch(() => {});
-          card.onmouseleave = () => media.pause();
-        }
-        box.append(media);
-
-        const indexBadge = document.createElement('div');
-        indexBadge.className = 'frame-index';
         const num = String(idx + 1).padStart(2, '0');
-        indexBadge.textContent = `#${num} · ${f.type === 'video' ? '▶ VIDEO' : 'PHOTO'}`;
-        box.append(indexBadge);
 
-        const savedClass = favs.has(f.rawName) ? 'frame-fav is-saved' : 'frame-fav';
+        if (group.isAlbum && group.items.length > 1) {
+          const track = document.createElement('div');
+          track.className = 'album-track';
+
+          const counter = document.createElement('div');
+          counter.className = 'album-counter';
+          counter.textContent = `1 / ${group.items.length}`;
+
+          const dotsWrap = document.createElement('div');
+          dotsWrap.className = 'album-dots';
+
+          const maxDots = Math.min(group.items.length, 12);
+          for (let d = 0; d < maxDots; d++) {
+            const dot = document.createElement('span');
+            dot.className = d === 0 ? 'album-dot active' : 'album-dot';
+            dotsWrap.append(dot);
+          }
+
+          group.items.forEach(item => {
+            const slide = document.createElement('div');
+            slide.className = 'album-slide';
+            const img = document.createElement('img');
+            img.src = item.url;
+            img.loading = 'lazy';
+            slide.append(img);
+            slide.onclick = () => openPreview(item, group);
+            track.append(slide);
+          });
+
+          track.addEventListener('scroll', () => {
+            const slideW = track.clientWidth || 1;
+            const activeIdx = Math.min(
+              group.items.length - 1,
+              Math.max(0, Math.round(track.scrollLeft / slideW))
+            );
+            counter.textContent = `${activeIdx + 1} / ${group.items.length}`;
+            const dots = dotsWrap.querySelectorAll('.album-dot');
+            const dotActive = Math.min(dots.length - 1, activeIdx);
+            dots.forEach((dot, i) => dot.classList.toggle('active', i === dotActive));
+          }, { passive: true });
+
+          const indexBadge = document.createElement('div');
+          indexBadge.className = 'frame-index';
+          indexBadge.textContent = `#${num} · ALBUM · ${group.items.length}`;
+
+          box.append(track, indexBadge, counter, dotsWrap);
+        } else {
+          const f = group.items[0];
+          const media = f.type === 'video' ? document.createElement('video') : document.createElement('img');
+          media.src = f.url;
+          media.loading = 'lazy';
+          if (f.type === 'video') {
+            media.muted = true;
+            media.playsInline = true;
+            media.loop = true;
+            card.onmouseenter = () => media.play().catch(() => {});
+            card.onmouseleave = () => media.pause();
+          }
+          box.append(media);
+
+          const indexBadge = document.createElement('div');
+          indexBadge.className = 'frame-index';
+          indexBadge.textContent = `#${num} · ${f.type === 'video' ? '▶ VIDEO' : 'PHOTO'}`;
+          box.append(indexBadge);
+
+          card.onclick = () => openPreview(f, group);
+        }
+
+        const anySaved = group.items.some(item => favs.has(item.rawName));
+        const savedClass = anySaved ? 'frame-fav is-saved' : 'frame-fav';
         const footer = document.createElement('div');
         footer.className = 'frame-footer';
         footer.innerHTML = `
-          <span class="frame-title">${escapeHtml(f.name)}</span>
-          <span class="${savedClass}">${favs.has(f.rawName) ? '♥' : '♡'}</span>
+          <span class="frame-title">${escapeHtml(group.name)}</span>
+          <span class="${savedClass}">${anySaved ? '♥' : '♡'}</span>
         `;
 
         card.append(box, footer);
-        card.onclick = () => openPreview(f);
         stack.append(card);
         scrollObserver.observe(card);
       });
@@ -1287,12 +1487,14 @@
       const found = files.find(f => f.rawName === target);
       if (found) {
         if (found.type === 'video' && filter !== 'video') selectFilter('video');
-        openPreview(found);
+        const grp = visibleGroups.find(g => g.items.some(i => i.rawName === found.rawName)) || null;
+        openPreview(found, grp);
       }
     }
 
-    function openPreview(f) {
+    function openPreview(f, group = null) {
       current = f;
+      currentGroup = group;
       qualityModal.classList.remove('open');
       history.replaceState(null, '', `#frame=${encodeURIComponent(f.rawName)}`);
       const p = document.getElementById('preview');
@@ -1306,7 +1508,15 @@
       }
       p.append(el);
 
-      document.getElementById('previewTitle').textContent = f.name;
+      document.getElementById('previewTitle').textContent = group ? group.name : f.name;
+      const subEl = document.getElementById('previewSub');
+      if (group && group.isAlbum && group.items.length > 1) {
+        const pos = group.items.findIndex(i => i.rawName === f.rawName) + 1;
+        subEl.textContent = `${pos} / ${group.items.length}`;
+      } else {
+        subEl.textContent = '';
+      }
+
       document.getElementById('deleteBtn').style.display = isAdmin ? 'inline-flex' : 'none';
       updateFav();
       document.getElementById('modal').classList.add('open');
@@ -1321,12 +1531,23 @@
       }
     }
 
+    function getNavPool() {
+      if (currentGroup && currentGroup.isAlbum && currentGroup.items.length > 1) {
+        return currentGroup.items;
+      }
+      return visibleGroups.flatMap(g => g.items);
+    }
+
     function stepPreview(dir) {
-      if (!current || !visibleList.length) return;
-      const idx = visibleList.findIndex(item => item.rawName === current.rawName);
+      if (!current) return;
+      const pool = getNavPool();
+      if (!pool.length) return;
+      const idx = pool.findIndex(item => item.rawName === current.rawName);
       if (idx === -1) return;
-      const nextIdx = (idx + dir + visibleList.length) % visibleList.length;
-      openPreview(visibleList[nextIdx]);
+      const nextIdx = (idx + dir + pool.length) % pool.length;
+      const nextItem = pool[nextIdx];
+      const nextGroup = visibleGroups.find(g => g.items.some(i => i.rawName === nextItem.rawName)) || null;
+      openPreview(nextItem, nextGroup);
     }
 
     document.getElementById('prevBtn').onclick = () => stepPreview(-1);
@@ -1470,7 +1691,7 @@
 
     document.getElementById('deleteBtn').onclick = async () => {
       if (!isAdmin || !current) return;
-      if (!confirm(`Delete "${current.name}" permanently?`)) return;
+      if (!confirm(`Delete this photo/video from "${current.name}" permanently?`)) return;
       const { error } = await sb.storage.from(BUCKET).remove([current.rawName]);
       if (error) {
         alert('Delete failed: ' + error.message);
@@ -1489,11 +1710,11 @@
       renameRow.classList.add('active');
       customNameInput.value = '';
       if (selected.length === 1) {
-        selectedHint.textContent = `Selected: ${selected[0].name} — enter a custom title or leave blank.`;
+        selectedHint.textContent = `Selected 1 file: ${selected[0].name} — enter a title or leave blank.`;
         customNameInput.placeholder = `Title for ${selected[0].name}`;
       } else {
-        selectedHint.textContent = `Selected ${selected.length} files — enter a base title or leave blank.`;
-        customNameInput.placeholder = 'Base title for multiple files (optional)';
+        selectedHint.textContent = `Album mode: ${selected.length} files selected — enter one Album title (all photos will swipe in one card).`;
+        customNameInput.placeholder = 'Album title (e.g. Kochi Night)';
       }
       customNameInput.focus();
     });
@@ -1503,38 +1724,42 @@
     document.getElementById('confirmUploadBtn').onclick = async () => {
       if (!isAdmin || !pendingFiles.length) return;
       const customClean = sanitizeBaseName(customNameInput.value);
+      const imageFiles = pendingFiles.filter(f => !isVideoFile(f.name));
+      const isAlbumUpload = imageFiles.length > 1;
+      const batchId = Date.now();
+      let photoCounter = 0;
 
       for (let i = 0; i < pendingFiles.length; i++) {
         const file = pendingFiles[i];
         const extMatch = file.name.match(/(\.[^.]+)$/);
         const ext = extMatch ? extMatch[1].toLowerCase() : '';
         const origBase = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '_');
+        const baseName = customClean || origBase;
+        const isVid = isVideoFile(file.name);
 
-        let finalName;
-        if (customClean) {
-          finalName = pendingFiles.length > 1
-            ? `${customClean}-${i + 1}${ext}`
-            : `${customClean}${ext}`;
+        let storagePath;
+        if (isAlbumUpload && !isVid) {
+          photoCounter++;
+          storagePath = `batch-${batchId}-${photoCounter}-${baseName}${ext}`;
         } else {
-          finalName = `${origBase}${ext}`;
+          storagePath = `${Date.now()}-${i}-${baseName}${ext}`;
         }
 
-        uploadStatus.textContent = `Uploading ${i + 1} of ${pendingFiles.length}: ${finalName}…`;
-        const storagePath = `${Date.now()}-${finalName}`;
+        uploadStatus.textContent = `Uploading ${i + 1} of ${pendingFiles.length}: ${baseName}${ext}…`;
 
         const { error } = await sb.storage.from(BUCKET).upload(storagePath, file, {
           cacheControl: '3600',
           upsert: false
         });
         if (error) {
-          uploadStatus.textContent = `Error uploading ${finalName}: ${error.message}`;
+          uploadStatus.textContent = `Error uploading ${baseName}: ${error.message}`;
           return;
         }
       }
 
       resetPendingUpload();
       uploadStatus.textContent = 'Upload complete!';
-      showToast('Uploaded to archive');
+      showToast(isAlbumUpload ? `Album uploaded (${imageFiles.length} photos)` : 'Uploaded to archive');
       setTimeout(() => { uploadStatus.textContent = ''; }, 3000);
       await loadGallery();
     };
